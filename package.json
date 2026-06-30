@@ -1,0 +1,8 @@
+{
+  "name": "en-avant",
+  "version": "1.0.0",
+  "description": "Application éducative pour enfants - En avant !",
+  "scripts": {
+    "dev": "vercel dev"
+  }
+}

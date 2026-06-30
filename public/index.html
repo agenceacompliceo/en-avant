@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>En avant — apprendre en s'amusant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FFFBF2;
+  --paper:#FFFFFF;
+  --ink:#2B2D42;
+  --ink-soft:#6B6F8A;
+  --coral:#FF6B6B;
+  --coral-dark:#E2503F;
+  --teal:#3EC1C9;
+  --teal-dark:#239199;
+  --yellow:#FFC857;
+  --mint:#D7F2EC;
+  --lilac:#EDE7FB;
+  --line:#EFE6D8;
+  --radius:22px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--cream);
+  background-image:
+    radial-gradient(circle at 8% 12%, rgba(255,200,87,.18) 0, transparent 40%),
+    radial-gradient(circle at 92% 85%, rgba(62,193,201,.16) 0, transparent 42%);
+  color:var(--ink);
+  font-family:'Nunito',sans-serif;
+  min-height:100vh;
+}
+h1,h2,h3,.display{font-family:'Baloo 2',sans-serif;}
+button{font-family:'Nunito',sans-serif;cursor:pointer;border:none;}
+.hidden{display:none !important;}
+img{max-width:100%;display:block;}
+
+/* ---------- Avatar badges (no external images, fully consistent) ---------- */
+.avatar-badge{
+  border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  font-family:'Baloo 2';font-weight:800;color:#fff;line-height:1;
+}
+.av-mimi{background:linear-gradient(145deg,#FF9AA8,#FF6B6B);}
+.av-baba{background:linear-gradient(145deg,#5FD9D0,#239199);}
+.av-admin{background:linear-gradient(145deg,#B9A6F2,#7C5CE0);}
+.av-avi{background:linear-gradient(145deg,#FFD27D,#FFA63E);}
+
+/* ---------- Topbar ---------- */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 28px;
+}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Baloo 2';font-weight:800;font-size:22px;color:var(--coral-dark);}
+.brand .arrow{display:inline-block;transform:translateY(-1px);}
+.session-pill{
+  display:flex;align-items:center;gap:10px;background:var(--paper);
+  border:2px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;font-weight:700;
+}
+.session-pill .avatar-badge{width:32px;height:32px;font-size:15px;}
+.session-pill button{background:none;color:var(--ink-soft);font-weight:700;font-size:13px;text-decoration:underline;}
+
+/* ---------- Layout shells ---------- */
+.screen{max-width:1080px;margin:0 auto;padding:10px 24px 60px;}
+.center-screen{min-height:90vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+
+/* ---------- Login ---------- */
+.login-card{
+  background:var(--paper);border-radius:32px;padding:48px 44px;max-width:880px;width:100%;
+  box-shadow:0 20px 60px rgba(43,45,66,.08);text-align:center;
+}
+.login-card .avatar-badge.hero{width:104px;height:104px;font-size:44px;margin:0 auto 14px;}
+.login-card h1{font-size:38px;margin:0 0 6px;color:var(--coral-dark);}
+.login-card p.tag{color:var(--ink-soft);font-weight:700;margin:0 0 32px;font-size:17px;}
+.session-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+@media (max-width:680px){.session-grid{grid-template-columns:1fr;}}
+.session-card{
+  background:var(--cream);border:3px solid var(--line);border-radius:24px;padding:22px 14px 18px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;transition:transform .15s, border-color .15s;
+}
+.session-card:hover{transform:translateY(-4px);border-color:var(--teal);}
+.session-card .avatar-badge{width:64px;height:64px;font-size:28px;}
+.session-card .name{font-family:'Baloo 2';font-weight:700;font-size:18px;}
+.session-card .role{color:var(--ink-soft);font-size:13px;font-weight:700;}
+.session-card .go{margin-top:8px;background:var(--coral);color:#fff;font-weight:800;border-radius:999px;padding:8px 20px;font-size:14px;}
+
+/* ---------- PIN modal ---------- */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(43,45,66,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;
+}
+.modal-card{
+  background:#fff;border-radius:28px;padding:34px 32px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.2);
+}
+.modal-card .avatar-badge{width:64px;height:64px;font-size:28px;margin:0 auto 12px;}
+.modal-card h3{margin:0 0 4px;font-size:21px;}
+.modal-card p{color:var(--ink-soft);font-weight:700;margin:0 0 18px;font-size:14px;}
+.pin-dots{display:flex;justify-content:center;gap:12px;margin-bottom:18px;}
+.pin-dots span{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);background:var(--cream);}
+.pin-dots span.filled{background:var(--coral);border-color:var(--coral);}
+.pin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.pin-keypad button{background:var(--cream);border:2px solid var(--line);border-radius:14px;padding:14px 0;font-family:'Baloo 2';font-weight:700;font-size:19px;}
+.pin-keypad button:hover{border-color:var(--teal);}
+.pin-keypad button.del{font-size:14px;color:var(--ink-soft);}
+.pin-error{color:var(--coral-dark);font-weight:800;font-size:13px;height:16px;margin-top:10px;}
+.modal-close{margin-top:14px;background:none;color:var(--ink-soft);font-weight:700;font-size:13px;text-decoration:underline;}
+
+/* ---------- Level picker ---------- */
+.cycles{display:flex;flex-direction:column;gap:22px;margin-top:18px;}
+.cycle-row .cycle-title{font-family:'Baloo 2';font-weight:700;font-size:15px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;}
+.level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;}
+.level-btn{
+  background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:16px 8px;text-align:center;
+  font-family:'Baloo 2';font-weight:700;font-size:17px;
+}
+.level-btn:hover{border-color:var(--coral);}
+
+/* ---------- Dashboard / path ---------- */
+.welcome-banner{
+  background:linear-gradient(120deg, var(--mint), var(--lilac));
+  border-radius:28px;padding:26px 30px;display:flex;align-items:center;justify-content:space-between;gap:18px;margin:18px 0 26px;
+}
+.welcome-banner h2{margin:0 0 4px;font-size:26px;}
+.welcome-banner p{margin:0;color:var(--ink-soft);font-weight:700;}
+.welcome-banner .avatar-badge{width:90px;height:90px;font-size:38px;}
+.points-chip{background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;font-family:'Baloo 2';display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:var(--coral-dark);}
+
+.subject-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px;}
+.subject-tab{background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:9px 18px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px;}
+.subject-tab.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+.trail{position:relative;padding:10px 0 10px 0;}
+.chapter-card{
+  background:var(--paper);border-radius:20px;padding:18px 20px;display:flex;align-items:center;gap:16px;
+  margin-bottom:14px;border:2px solid var(--line);position:relative;
+}
+.chapter-card .step-badge{
+  width:46px;height:46px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  font-family:'Baloo 2';font-weight:800;font-size:18px;background:var(--mint);color:var(--teal-dark);
+}
+.chapter-card.done .step-badge{background:var(--coral);color:#fff;}
+.chapter-card .info{flex:1;min-width:160px;}
+.chapter-card .info h3{margin:0 0 3px;font-size:18px;}
+.chapter-card .info p{margin:0;color:var(--ink-soft);font-size:13px;font-weight:700;}
+.chapter-card .cta{background:var(--teal);color:#fff;font-weight:800;border-radius:999px;padding:9px 18px;font-size:13px;white-space:nowrap;}
+.chapter-card.done .cta{background:#E9E1D2;color:var(--ink-soft);}
+.soon-note{text-align:center;color:var(--ink-soft);font-weight:700;padding:30px;background:var(--paper);border-radius:20px;border:2px dashed var(--line);}
+
+/* ---------- Course view ---------- */
+.back-link{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--ink-soft);background:none;margin-bottom:14px;font-size:14px;}
+.course-card{background:var(--paper);border-radius:26px;padding:28px;box-shadow:0 12px 40px rgba(43,45,66,.06);}
+.course-head{display:flex;gap:20px;align-items:flex-start;margin-bottom:8px;flex-wrap:wrap;}
+.course-head .avatar-badge{width:84px;height:84px;font-size:34px;}
+.course-head h2{margin:0 0 6px;font-size:26px;}
+.chip{display:inline-block;background:var(--yellow);color:#6b4a00;font-weight:800;font-size:12px;padding:4px 11px;border-radius:999px;margin-bottom:8px;}
+.speak-btn{
+  background:var(--lilac);color:#5b4a9e;font-weight:800;border-radius:999px;padding:9px 16px;font-size:13px;display:inline-flex;align-items:center;gap:7px;margin-top:6px;
+}
+.speak-btn.speaking{background:#5b4a9e;color:#fff;}
+.course-body{font-size:16.5px;line-height:1.65;margin-top:14px;}
+.course-body p{margin:0 0 14px;}
+.course-body .keypoint{background:var(--mint);border-radius:14px;padding:14px 16px;font-weight:700;margin:14px 0;}
+.action-row{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;}
+.btn-primary{background:var(--coral);color:#fff;font-weight:800;padding:13px 26px;border-radius:999px;font-size:15px;}
+.btn-secondary{background:var(--cream);color:var(--ink);font-weight:800;padding:13px 26px;border-radius:999px;font-size:15px;border:2px solid var(--line);}
+
+/* ---------- Quiz / exercise ---------- */
+.qcard{background:var(--paper);border-radius:24px;padding:26px;margin-bottom:18px;box-shadow:0 8px 24px rgba(43,45,66,.05);}
+.qcard .qnum{color:var(--ink-soft);font-weight:800;font-size:13px;margin-bottom:6px;}
+.qcard h3{margin:0 0 14px;font-size:18px;}
+.opt{
+  display:flex;align-items:center;gap:10px;background:var(--cream);border:2px solid var(--line);border-radius:14px;
+  padding:13px 16px;margin-bottom:9px;font-weight:700;
+}
+.opt:hover{border-color:var(--teal);}
+.opt.correct{border-color:#4FAE6B;background:#E1F4E6;}
+.opt.wrong{border-color:var(--coral);background:#FCE3E1;}
+.feedback{font-weight:800;padding:10px 14px;border-radius:12px;margin-top:6px;font-size:14px;}
+.feedback.ok{background:#E1F4E6;color:#2A7A45;}
+.feedback.no{background:#FCE3E1;color:var(--coral-dark);}
+.result-banner{
+  text-align:center;background:linear-gradient(120deg,var(--yellow),var(--coral));color:#fff;border-radius:26px;
+  padding:32px;margin-bottom:20px;
+}
+.result-banner .avatar-badge{width:74px;height:74px;font-size:32px;margin:0 auto 10px;background:#fff;color:var(--coral-dark);}
+.result-banner h2{margin:0 0 6px;font-size:28px;}
+
+/* exercise */
+.ex-card{background:var(--paper);border-radius:24px;padding:24px;margin-bottom:16px;box-shadow:0 8px 24px rgba(43,45,66,.05);}
+.ex-card input[type=text], .ex-card input[type=number]{
+  width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);font-size:16px;font-family:'Nunito';margin-top:8px;
+}
+.check-btn{background:var(--teal);color:#fff;font-weight:800;border-radius:999px;padding:10px 20px;font-size:14px;margin-top:10px;}
+.correction{background:var(--lilac);border-radius:14px;padding:14px;margin-top:12px;font-weight:600;font-size:14.5px;}
+
+/* ---------- Tutor chat ---------- */
+.tutor-fab{
+  position:fixed;bottom:22px;right:22px;background:var(--coral);color:#fff;border-radius:999px;
+  padding:14px 22px;font-weight:800;display:flex;align-items:center;gap:10px;box-shadow:0 10px 26px rgba(255,107,107,.5);z-index:40;font-size:15px;
+}
+.tutor-fab .avatar-badge{width:30px;height:30px;font-size:15px;}
+.tutor-panel{
+  position:fixed;bottom:0;right:0;width:380px;max-width:100vw;height:520px;max-height:80vh;background:var(--paper);
+  border-radius:24px 0 0 0;box-shadow:0 -10px 40px rgba(43,45,66,.18);z-index:50;display:flex;flex-direction:column;overflow:hidden;
+}
+@media (max-width:480px){.tutor-panel{width:100vw;border-radius:0;height:100vh;max-height:100vh;}}
+.tutor-head{background:var(--coral);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;justify-content:space-between;}
+.tutor-head .who{display:flex;align-items:center;gap:10px;font-weight:800;}
+.tutor-head .avatar-badge{width:34px;height:34px;font-size:16px;background:#fff;color:var(--coral-dark);}
+.tutor-head button{background:rgba(255,255,255,.25);color:#fff;border-radius:50%;width:28px;height:28px;font-weight:800;}
+.tutor-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--cream);}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.5;font-weight:600;}
+.msg.bot{background:#fff;align-self:flex-start;border-bottom-left-radius:4px;}
+.msg.user{background:var(--teal);color:#fff;align-self:flex-end;border-bottom-right-radius:4px;}
+.tutor-input{display:flex;gap:8px;padding:12px;border-top:2px solid var(--line);background:#fff;}
+.tutor-input input{flex:1;border:2px solid var(--line);border-radius:999px;padding:10px 16px;font-family:'Nunito';font-size:14px;}
+.tutor-input button{background:var(--coral);color:#fff;border-radius:50%;width:42px;height:42px;font-weight:800;flex:0 0 auto;}
+
+/* ---------- Admin ---------- */
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px;}
+@media (max-width:760px){.admin-grid{grid-template-columns:1fr;}}
+.admin-card{background:var(--paper);border-radius:24px;padding:22px;box-shadow:0 8px 24px rgba(43,45,66,.05);}
+.admin-card h3{margin:0 0 14px;font-size:18px;display:flex;align-items:center;gap:8px;}
+.kid-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.kid-head .avatar-badge{width:46px;height:46px;font-size:20px;}
+.kid-head .name{font-family:'Baloo 2';font-weight:700;font-size:17px;}
+.kid-head .lvl{color:var(--ink-soft);font-size:12px;font-weight:800;}
+.stat-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.stat-row .label{font-weight:700;font-size:14px;}
+.bar-track{background:var(--cream);border-radius:999px;height:10px;flex:1;margin:0 10px;overflow:hidden;}
+.bar-fill{height:100%;background:var(--teal);border-radius:999px;}
+.stat-row .val{font-weight:800;font-size:13px;color:var(--ink-soft);min-width:34px;text-align:right;}
+.activity-item{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;font-weight:700;}
+.activity-item:last-child{border-bottom:none;}
+.activity-item .score.good{color:#2A7A45;}
+.activity-item .score.mid{color:#c98a1e;}
+.activity-item .score.low{color:var(--coral-dark);}
+.empty-note{color:var(--ink-soft);font-weight:700;font-size:13.5px;padding:6px 0;}
+.alert-card{background:#FFF4E8;border:2px solid #FFD9A8;border-radius:18px;padding:14px 16px;margin-top:12px;font-size:13.5px;font-weight:700;color:#7A5414;}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div id="screen-login" class="center-screen">
+  <div class="login-card">
+    <div class="avatar-badge hero av-avi">🦉</div>
+    <h1>En avant !</h1>
+    <p class="tag">L'application qui rend les devoirs amusants 🚀</p>
+    <div class="session-grid">
+      <div class="session-card" onclick="askPin('admin')">
+        <div class="avatar-badge av-admin">👪</div>
+        <div class="name">Espace Parent</div>
+        <div class="role">Suivi & administration</div>
+        <button class="go">Entrer</button>
+      </div>
+      <div class="session-card" onclick="askPin('e1')">
+        <div class="avatar-badge av-baba">🐼</div>
+        <div class="name">Baba</div>
+        <div class="role">Collège</div>
+        <button class="go">C'est parti !</button>
+      </div>
+      <div class="session-card" onclick="askPin('e2')">
+        <div class="avatar-badge av-mimi">🐰</div>
+        <div class="name">Mimi</div>
+        <div class="role">Primaire</div>
+        <button class="go">C'est parti !</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PIN MODAL ============ -->
+<div id="pin-modal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <div class="avatar-badge" id="pin-avatar">🔒</div>
+    <h3 id="pin-title">Code d'accès</h3>
+    <p id="pin-sub">Entre ton code à 4 chiffres</p>
+    <div class="pin-dots" id="pin-dots">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="pin-keypad">
+      <button onclick="pinPress('1')">1</button><button onclick="pinPress('2')">2</button><button onclick="pinPress('3')">3</button>
+      <button onclick="pinPress('4')">4</button><button onclick="pinPress('5')">5</button><button onclick="pinPress('6')">6</button>
+      <button onclick="pinPress('7')">7</button><button onclick="pinPress('8')">8</button><button onclick="pinPress('9')">9</button>
+      <button class="del" onclick="pinDel()">⌫</button><button onclick="pinPress('0')">0</button><button class="del" onclick="pinClear()">C</button>
+    </div>
+    <div class="pin-error" id="pin-error"></div>
+    <button class="modal-close" onclick="closePin()">Annuler</button>
+  </div>
+</div>
+
+<!-- ============ APP SHELL (kids + admin) ============ -->
+<div id="app-shell" class="hidden">
+  <div class="topbar">
+    <div class="brand"><span class="arrow">➡️</span> En avant</div>
+    <div class="session-pill">
+      <div class="avatar-badge" id="pill-avatar"></div>
+      <span id="pill-name"></span>
+      <button onclick="logout()">Changer de session</button>
+    </div>
+  </div>
+
+  <!-- ---- Level picker (children only, first time) ---- -->
+  <div id="screen-levelpick" class="screen hidden">
+    <h2 style="margin-bottom:2px;">Choisis ta classe 🎒</h2>
+    <p style="color:var(--ink-soft);font-weight:700;margin-top:0;">Tu pourras la changer plus tard depuis ton profil.</p>
+    <div class="cycles" id="cycles-container"></div>
+  </div>
+
+  <!-- ---- Child dashboard ---- -->
+  <div id="screen-dashboard" class="screen hidden">
+    <div class="welcome-banner">
+      <div>
+        <h2 id="dash-greeting">Bonjour !</h2>
+        <p id="dash-sub">Continue ton aventure, tu progresses super bien 🌟</p>
+        <div class="points-chip">⭐ <span id="dash-points">0</span> Avant-Points</div>
+      </div>
+      <div class="avatar-badge" id="dash-avatar"></div>
+    </div>
+    <div class="subject-tabs" id="subject-tabs"></div>
+    <div class="trail" id="trail-container"></div>
+  </div>
+
+  <!-- ---- Course view ---- -->
+  <div id="screen-course" class="screen hidden">
+    <button class="back-link" onclick="showDashboard()">← Retour</button>
+    <div class="course-card">
+      <div class="course-head">
+        <div class="avatar-badge" id="course-avatar"></div>
+        <div>
+          <span class="chip" id="course-chip"></span>
+          <h2 id="course-title"></h2>
+          <button class="speak-btn" id="speak-btn" onclick="toggleSpeak()">🔊 Écouter le cours</button>
+        </div>
+      </div>
+      <div class="course-body" id="course-body"></div>
+      <div class="action-row">
+        <button class="btn-primary" onclick="startQuiz()">Faire le quiz 🎯</button>
+        <button class="btn-secondary" onclick="startExercise()">M'entraîner ✏️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---- Quiz view ---- -->
+  <div id="screen-quiz" class="screen hidden">
+    <button class="back-link" onclick="showCourse()">← Retour au cours</button>
+    <h2 id="quiz-title" style="margin-bottom:4px;"></h2>
+    <p style="color:var(--ink-soft);font-weight:700;margin-top:0;">Réponds tranquillement, tu peux te tromper, c'est comme ça qu'on apprend 💪</p>
+    <div id="quiz-body"></div>
+  </div>
+
+  <!-- ---- Exercise view ---- -->
+  <div id="screen-exercise" class="screen hidden">
+    <button class="back-link" onclick="showCourse()">← Retour au cours</button>
+    <h2 id="ex-title" style="margin-bottom:4px;"></h2>
+    <p style="color:var(--ink-soft);font-weight:700;margin-top:0;">🔊 Tu peux écouter chaque énoncé si tu préfères.</p>
+    <div id="ex-body"></div>
+  </div>
+
+  <!-- ---- Admin dashboard ---- -->
+  <div id="screen-admin" class="screen hidden">
+    <h2 style="margin-bottom:2px;">Tableau de bord</h2>
+    <p style="color:var(--ink-soft);font-weight:700;margin-top:0;">Suivi des progrès de Baba et Mimi sur « En avant ».</p>
+    <div class="admin-grid" id="admin-grid"></div>
+  </div>
+</div>
+
+<!-- ============ TUTOR ============ -->
+<button class="tutor-fab hidden" id="tutor-fab" onclick="openTutor()">
+  <div class="avatar-badge av-avi">🦉</div>
+  Demander à Avi
+</button>
+<div class="tutor-panel hidden" id="tutor-panel">
+  <div class="tutor-head">
+    <div class="who"><div class="avatar-badge av-avi">🦉</div>Avi, ton professeur virtuel</div>
+    <button onclick="closeTutor()">✕</button>
+  </div>
+  <div class="tutor-body" id="tutor-body"></div>
+  <div class="tutor-input">
+    <input type="text" id="tutor-input" placeholder="Pose ta question à Avi..." onkeydown="if(event.key==='Enter')sendTutorMsg()">
+    <button onclick="sendTutorMsg()">➤</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   SESSIONS CONFIG
+   ========================================================= */
+const SESSIONS = {
+  admin:{ pin:"0308", name:"Espace Parent", avatarClass:"av-admin", emoji:"👪" },
+  e1:{ pin:"1234", name:"Baba", avatarClass:"av-baba", emoji:"🐼", stage:"college" },
+  e2:{ pin:"4321", name:"Mimi", avatarClass:"av-mimi", emoji:"🐰", stage:"primaire" }
+};
+
+/* =========================================================
+   DATA: official-program-aligned pilot content
+   ========================================================= */
+const CYCLES = [
+  { name:"Cycle 2 — Primaire (CP, CE1, CE2)", levels:["CP","CE1","CE2"], stage:"primaire" },
+  { name:"Cycle 3 — Primaire & 6e (CM1, CM2, 6e)", levels:["CM1","CM2","6e"], stage:"both" },
+  { name:"Cycle 4 — Collège (5e, 4e, 3e)", levels:["5e","4e","3e"], stage:"college" },
+];
+
+const SUBJECTS_BY_LEVEL = (level) => {
+  const primaire = ["CP","CE1","CE2","CM1","CM2"];
+  if (primaire.includes(level)) return ["Français","Mathématiques","Questionner le monde","Histoire-Géo & EMC","Anglais"];
+  return ["Français","Mathématiques","Histoire-Géo & EMC","SVT","Physique-Chimie","Anglais","Technologie"];
+};
+
+const ICON = {
+  "Français":"📖","Mathématiques":"🔢","Questionner le monde":"🔭","Histoire-Géo & EMC":"🗺️",
+  "Anglais":"🇬🇧","SVT":"🌱","Physique-Chimie":"⚗️","Technologie":"🛠️"
+};
+
+// Pilot chapters: real, curriculum-aligned content for a starter set of level x subject combos.
+// Every other combination shows a "bientôt disponible" placeholder so the structure already covers ALL levels/subjects.
+const CHAPTERS = {
+  "CE2|Français":[
+    {
+      id:"ce2-fr-1", title:"Les natures de mots",
+      course:[
+        "Dans une phrase, chaque mot a un rôle : on dit que chaque mot a une <b>nature</b>.",
+        "Le <b>nom</b> désigne une personne, un animal ou une chose : <i>chat, maison, Léo</i>.",
+        "Le <b>verbe</b> dit ce que l'on fait ou ce qui se passe : <i>courir, manger, jouer</i>.",
+        "L'<b>adjectif</b> décrit le nom : <i>un chat noir, une grande maison</i>.",
+        "Astuce : pour trouver le verbe, change le moment de la phrase (hier / aujourd'hui / demain) : le mot qui change, c'est le verbe !"
+      ],
+      keypoint:"Nom = qui ou quoi · Verbe = ce qu'on fait · Adjectif = comment c'est",
+      quiz:[
+        {q:"Dans « Le petit chat dort », quel est le verbe ?",opts:["petit","chat","dort","Le"],correct:2,exp:"« dort » change si on dit hier (dormait) ou demain (dormira) : c'est le verbe."},
+        {q:"Quel mot est un nom dans « Léo mange une pomme rouge » ?",opts:["mange","rouge","pomme","Léo et pomme"],correct:3,exp:"Léo et pomme désignent une personne et une chose : ce sont des noms."},
+        {q:"Quel mot est un adjectif dans « une grande maison bleue » ?",opts:["maison","une","grande","et bleue aussi"],correct:3,exp:"« grande » et « bleue » décrivent la maison : ce sont des adjectifs."},
+        {q:"Comment reconnaît-on souvent un verbe ?",opts:["Il commence par une majuscule","Il change selon le moment (hier/demain)","Il est toujours au début","Il a un accent"],correct:1,exp:"Le verbe se conjugue : il change selon le temps."}
+      ],
+      exercises:[
+        {q:"Recopie cette phrase et souligne le verbe : « Mon chien aboie fort. »",type:"text",answer:"aboie",hint:"Quel mot changerait si on disait hier ?",correction:"Le verbe est « aboie » (hier : aboyait)."},
+        {q:"Trouve l'adjectif dans : « Une petite souris grise se cache. »",type:"text",answer:"petite",hint:"Cherche le mot qui décrit la souris.",correction:"« petite » et « grise » sont des adjectifs ; « petite » était demandé en premier."},
+        {q:"Donne un nom commun de ton choix.",type:"text",answer:"any",hint:"Un nom désigne une personne, un animal ou une chose.",correction:"Bravo, tout mot désignant une personne, un animal ou une chose est un nom (table, chien, école...)."}
+      ]
+    }
+  ],
+  "CE2|Mathématiques":[
+    {
+      id:"ce2-ma-1", title:"L'addition posée avec retenue",
+      course:[
+        "Pour additionner de grands nombres, on les pose en colonnes : unités sous unités, dizaines sous dizaines.",
+        "On additionne d'abord la colonne des <b>unités</b>. Si le résultat dépasse 9, on pose le chiffre des unités et on <b>retient</b> 1 dizaine.",
+        "Exemple : 27 + 15. Unités : 7+5 = 12 → on pose 2, on retient 1. Dizaines : 2+1+1(retenue) = 4. Résultat : 42.",
+        "On continue ainsi colonne par colonne, de la droite vers la gauche."
+      ],
+      keypoint:"On additionne toujours de droite à gauche, et on n'oublie jamais la retenue !",
+      quiz:[
+        {q:"Combien font 8 + 6 ?",opts:["12","14","13","16"],correct:1,exp:"8+6 = 14."},
+        {q:"Dans 27 + 15, que fait-on quand 7+5=12 ?",opts:["On oublie le 2","On pose 2 et on retient 1","On pose 1 et on retient 2","On recommence"],correct:1,exp:"On pose le chiffre des unités (2) et on retient la dizaine (1)."},
+        {q:"Quel est le résultat de 36 + 28 ?",opts:["54","64","58","62"],correct:1,exp:"6+8=14 (pose 4 retient 1) ; 3+2+1=6 → 64."},
+      ],
+      exercises:[
+        {q:"Calcule : 24 + 19 = ?",type:"number",answer:43,hint:"4+9=13, pose 3 retiens 1.",correction:"24+19 = 43 (4+9=13→3 retenue 1 ; 2+1+1=4)."},
+        {q:"Calcule : 47 + 36 = ?",type:"number",answer:83,hint:"7+6=13.",correction:"47+36 = 83."},
+        {q:"Calcule : 58 + 27 = ?",type:"number",answer:85,hint:"8+7=15.",correction:"58+27 = 85."}
+      ]
+    }
+  ],
+  "CM1|Mathématiques":[
+    {
+      id:"cm1-ma-1", title:"Les fractions simples",
+      course:[
+        "Une fraction représente une partie d'un tout, partagé en parts égales. Elle s'écrit avec un trait de fraction : <b>numérateur / dénominateur</b>.",
+        "Le <b>dénominateur</b> (en bas) indique en combien de parts égales on a partagé l'unité.",
+        "Le <b>numérateur</b> (en haut) indique combien de parts on prend.",
+        "Exemple : si on partage une pizza en 4 parts égales et qu'on en mange 3, on a mangé <b>3/4</b> de la pizza.",
+        "Une fraction comme 4/4 ou 5/5 représente le tout entier : numérateur = dénominateur."
+      ],
+      keypoint:"Numérateur (en haut) = parts prises · Dénominateur (en bas) = parts au total",
+      quiz:[
+        {q:"Dans la fraction 3/8, que représente le 8 ?",opts:["Les parts prises","Le nombre total de parts","Un reste","Rien de précis"],correct:1,exp:"Le dénominateur (8) indique le nombre total de parts égales."},
+        {q:"Une tablette de chocolat a 6 carrés. J'en mange 2. Quelle fraction ai-je mangée ?",opts:["2/6","6/2","2/8","6/8"],correct:0,exp:"2 parts prises sur 6 au total : 2/6."},
+        {q:"Quelle fraction représente le tout entier ?",opts:["1/4","3/4","4/4","2/4"],correct:2,exp:"Quand numérateur = dénominateur, on a tout le tout : 4/4."},
+        {q:"2/4 et 1/2 représentent-ils la même quantité ?",opts:["Oui","Non","Ça dépend","Impossible à savoir"],correct:0,exp:"2 parts sur 4, c'est la moitié, comme 1/2 : ce sont des fractions équivalentes."}
+      ],
+      exercises:[
+        {q:"Un gâteau est coupé en 8 parts. Tu en manges 3. Écris la fraction (sous la forme a/b).",type:"text",answer:"3/8",hint:"Combien de parts prises sur combien au total ?",correction:"3 parts sur 8 au total → 3/8."},
+        {q:"Quel est le dénominateur de la fraction 5/9 ?",type:"number",answer:9,hint:"C'est le nombre du bas.",correction:"Le dénominateur est 9."},
+        {q:"Écris la fraction qui représente « la moitié » d'un tout partagé en 2 parts.",type:"text",answer:"1/2",hint:"Une part prise sur 2 parts au total.",correction:"1/2 représente une part sur deux, c'est-à-dire la moitié."}
+      ]
+    }
+  ],
+  "CM1|Français":[
+    {
+      id:"cm1-fr-1", title:"Le verbe et son sujet",
+      course:[
+        "Le <b>sujet</b> est celui qui fait l'action exprimée par le verbe. On le trouve en posant la question « Qui est-ce qui ? » devant le verbe.",
+        "Le verbe s'<b>accorde</b> toujours avec son sujet : si le sujet est au pluriel, le verbe se termine souvent par -nt.",
+        "Exemple : <i>Le chien court.</i> → Qui est-ce qui court ? Le chien. Sujet singulier, verbe au singulier.",
+        "Exemple : <i>Les chiens courent.</i> → sujet pluriel, verbe au pluriel (-ent)."
+      ],
+      keypoint:"Pour trouver le sujet, je pose la question « Qui est-ce qui + verbe ? »",
+      quiz:[
+        {q:"Quel est le sujet dans « Les oiseaux chantent dans l'arbre » ?",opts:["dans l'arbre","chantent","Les oiseaux","l'arbre"],correct:2,exp:"Qui est-ce qui chante ? Les oiseaux."},
+        {q:"Pourquoi écrit-on « chantent » avec -ent ?",opts:["Parce que c'est joli","Parce que le sujet est pluriel","Par hasard","Parce que c'est un nom"],correct:1,exp:"Le verbe s'accorde avec son sujet pluriel."},
+        {q:"Dans « Marie lit un livre », quelle question pose-t-on pour trouver le sujet ?",opts:["Quoi lit Marie ?","Qui est-ce qui lit ?","Où lit Marie ?","Quand lit Marie ?"],correct:1,exp:"On cherche toujours « Qui est-ce qui + verbe ? »."}
+      ],
+      exercises:[
+        {q:"Souligne (recopie) le sujet : « Mes amis arrivent demain. »",type:"text",answer:"Mes amis",hint:"Qui est-ce qui arrive ?",correction:"Le sujet est « Mes amis »."},
+        {q:"Le verbe « jouer » avec le sujet « ils » se termine par quelles lettres au présent ?",type:"text",answer:"ent",hint:"Sujet pluriel...",correction:"« ils jouent » → terminaison -ent."}
+      ]
+    }
+  ],
+  "6e|Mathématiques":[
+    {
+      id:"6e-ma-1", title:"Les nombres relatifs",
+      course:[
+        "Un <b>nombre relatif</b> est un nombre précédé d'un signe + (positif) ou − (négatif). Exemple : +5, −3.",
+        "On les utilise pour les températures (−4°C), une altitude sous le niveau de la mer, ou les comptes en banque (un découvert).",
+        "Sur une droite graduée, les nombres positifs sont à droite de 0, les négatifs à gauche.",
+        "Plus on va vers la droite, plus le nombre est grand : −5 est plus petit que −1, car −5 est plus loin à gauche."
+      ],
+      keypoint:"Sur la droite graduée : plus à droite = plus grand. −10 < −2 < 0 < +3",
+      quiz:[
+        {q:"Lequel de ces nombres est le plus petit ?",opts:["−8","−2","0","+1"],correct:0,exp:"−8 est le plus à gauche sur la droite graduée, donc le plus petit."},
+        {q:"Une température de −5°C est-elle plus froide que +2°C ?",opts:["Oui","Non","Égale","Impossible à dire"],correct:0,exp:"−5 est inférieur à +2, donc plus froid."},
+        {q:"Sur une droite graduée, où se trouvent les nombres négatifs ?",opts:["À droite de 0","À gauche de 0","Au-dessus de 0","Cela dépend"],correct:1,exp:"Les négatifs sont toujours à gauche de zéro."}
+      ],
+      exercises:[
+        {q:"Range du plus petit au plus grand : −3, 4, −7, 0 (écris-les séparés par des virgules)",type:"text",answer:"-7,-3,0,4",hint:"Les négatifs les plus « grands en valeur » sont les plus petits.",correction:"Ordre croissant : −7, −3, 0, 4."},
+        {q:"Quel nombre est juste avant 0 sur la droite graduée des entiers ?",type:"text",answer:"-1",hint:"C'est un négatif.",correction:"−1 est juste avant 0."}
+      ]
+    }
+  ],
+  "6e|SVT":[
+    {
+      id:"6e-svt-1", title:"La cellule, unité du vivant",
+      course:[
+        "Tous les êtres vivants sont constitués d'une ou plusieurs <b>cellules</b> : c'est l'unité de base du vivant.",
+        "On ne peut pas voir une cellule à l'œil nu : il faut utiliser un <b>microscope</b>.",
+        "Une cellule animale ou végétale possède une <b>membrane</b> (l'enveloppe), un <b>cytoplasme</b> (le contenu) et un <b>noyau</b> (qui contient l'information génétique).",
+        "Les cellules végétales ont en plus une <b>paroi</b> rigide et souvent des chloroplastes (pour la photosynthèse), absents chez les cellules animales."
+      ],
+      keypoint:"Tous les êtres vivants sont faits de cellules : c'est le point commun de tout le vivant.",
+      quiz:[
+        {q:"Quel instrument permet d'observer une cellule ?",opts:["La loupe seulement","Le microscope","Le télescope","L'œil nu suffit"],correct:1,exp:"Les cellules sont trop petites pour l'œil nu : il faut un microscope."},
+        {q:"Quelle structure contient l'information génétique de la cellule ?",opts:["La membrane","Le cytoplasme","Le noyau","La paroi"],correct:2,exp:"Le noyau contient l'ADN, l'information génétique."},
+        {q:"Qu'est-ce qui différencie une cellule végétale d'une cellule animale ?",opts:["Elle n'a pas de noyau","Elle a une paroi rigide","Elle est invisible au microscope","Rien, elles sont identiques"],correct:1,exp:"La cellule végétale possède une paroi rigide en plus."}
+      ],
+      exercises:[
+        {q:"Nomme la structure qui enveloppe la cellule et la sépare du milieu extérieur.",type:"text",answer:"membrane",hint:"C'est comme la peau de la cellule.",correction:"Il s'agit de la membrane (membrane plasmique)."},
+        {q:"Vrai ou faux : tous les êtres vivants sont constitués de cellules. (réponds vrai ou faux)",type:"text",answer:"vrai",hint:"C'est la base du vivant !",correction:"Vrai : c'est le principe d'unité du vivant."}
+      ]
+    }
+  ],
+
+  /* ===== CP ===== */
+  "CP|Français":[{ id:"cp-fr-1", title:"Les sons et les syllabes",
+    course:["Un mot est composé de syllabes : des petits morceaux qu'on entend quand on tape le mot. Exemple : <b>cha-peau</b> a 2 syllabes.","Chaque syllabe contient un son de voyelle (a, e, i, o, u...) parfois accompagné de consonnes.","Pour bien lire, on déchiffre le mot syllabe par syllabe, puis on les assemble."],
+    keypoint:"Je tape dans mes mains pour compter les syllabes d'un mot.",
+    quiz:[{q:"Combien de syllabes dans le mot « cha-peau » ?",opts:["1","2","3","4"],correct:1,exp:"cha + peau = 2 syllabes."},
+      {q:"Quel mot a 3 syllabes ?",opts:["chat","ba-na-ne","lit","sac"],correct:1,exp:"ba-na-ne se découpe en 3 syllabes."},
+      {q:"Une syllabe contient toujours...",opts:["une consonne","un son de voyelle","deux mots","une majuscule"],correct:1,exp:"Chaque syllabe a un son de voyelle."}],
+    exercises:[{q:"Combien de syllabes dans le mot « tortue » ?",type:"number",answer:2,hint:"tor-tue",correction:"tor-tue = 2 syllabes."},
+      {q:"Combien de syllabes dans le mot « ordinateur » ?",type:"number",answer:4,hint:"or-di-na-teur",correction:"or-di-na-teur = 4 syllabes."}]
+  }],
+  "CP|Mathématiques":[{ id:"cp-ma-1", title:"Les nombres jusqu'à 20",
+    course:["Les nombres de 0 à 20 se construisent avec des dizaines et des unités. 10, c'est une dizaine.","16 = 1 dizaine et 6 unités (10 + 6).","Pour comparer deux nombres, je regarde d'abord le nombre de dizaines, puis d'unités."],
+    keypoint:"16 = 1 dizaine + 6 unités",
+    quiz:[{q:"Combien font 10 + 6 ?",opts:["15","16","17","18"],correct:1,exp:"10+6 = 16."},
+      {q:"Quel nombre est le plus grand : 14 ou 18 ?",opts:["14","18","Ils sont égaux","Impossible à dire"],correct:1,exp:"18 a plus de dizaines/unités que 14."},
+      {q:"Combien de dizaines dans le nombre 17 ?",opts:["0","1","2","7"],correct:1,exp:"17 = 1 dizaine et 7 unités."}],
+    exercises:[{q:"Calcule : 12 + 5 = ?",type:"number",answer:17,hint:"Compte à partir de 12.",correction:"12 + 5 = 17."},
+      {q:"Écris en chiffres : « dix-neuf »",type:"text",answer:"19",hint:"C'est juste avant 20.",correction:"dix-neuf s'écrit 19."}]
+  }],
+  "CP|Questionner le monde":[{ id:"cp-qm-1", title:"Mon corps et mes 5 sens",
+    course:["Mon corps utilise 5 sens pour découvrir le monde : la vue (les yeux), l'ouïe (les oreilles), l'odorat (le nez), le goût (la langue) et le toucher (la peau).","Chaque sens me donne une information différente sur ce qui m'entoure."],
+    keypoint:"5 sens : vue, ouïe, odorat, goût, toucher",
+    quiz:[{q:"Quel organe sert à entendre ?",opts:["Les yeux","Les oreilles","Le nez","La langue"],correct:1,exp:"On entend avec les oreilles : c'est l'ouïe."},
+      {q:"Quel sens permet de sentir une odeur ?",opts:["La vue","L'odorat","Le toucher","Le goût"],correct:1,exp:"L'odorat, grâce au nez, permet de sentir les odeurs."},
+      {q:"Quel organe utilise-t-on pour le toucher ?",opts:["La peau","Les yeux","Les oreilles","La langue"],correct:0,exp:"La peau permet de ressentir le toucher."}],
+    exercises:[{q:"Quel sens utilise-t-on pour regarder un dessin ?",type:"text",answer:"any",hint:"C'est lié aux yeux.",correction:"On utilise la vue pour regarder."},
+      {q:"Quel organe permet de goûter un gâteau ?",type:"text",answer:"langue",hint:"C'est dans la bouche.",correction:"On goûte avec la langue."}]
+  }],
+  "CP|Histoire-Géo & EMC":[{ id:"cp-hg-1", title:"Se repérer dans le temps : les jours de la semaine",
+    course:["La semaine est composée de 7 jours : lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche.","Le samedi et le dimanche sont le week-end.","Hier, c'est le jour d'avant. Demain, c'est le jour d'après."],
+    keypoint:"7 jours dans la semaine, toujours dans le même ordre.",
+    quiz:[{q:"Combien de jours dans une semaine ?",opts:["5","6","7","8"],correct:2,exp:"Une semaine a 7 jours."},
+      {q:"Quel jour vient juste après mardi ?",opts:["lundi","mercredi","jeudi","dimanche"],correct:1,exp:"Après mardi vient mercredi."},
+      {q:"Quels jours forment le week-end ?",opts:["lundi et mardi","mercredi et jeudi","samedi et dimanche","vendredi et samedi"],correct:2,exp:"Le week-end, c'est samedi et dimanche."}],
+    exercises:[{q:"Quel jour vient après vendredi ?",type:"text",answer:"samedi",hint:"C'est le début du week-end.",correction:"Après vendredi vient samedi."},
+      {q:"Quel est le premier jour de la semaine ?",type:"text",answer:"lundi",hint:"On commence l'école ce jour-là.",correction:"Le premier jour est lundi."}]
+  }],
+  "CP|Anglais":[{ id:"cp-an-1", title:"Se présenter et les couleurs",
+    course:["Pour se présenter en anglais, on dit : « Hello! My name is... » (Bonjour, je m'appelle...).","Les couleurs de base : red (rouge), blue (bleu), yellow (jaune), green (vert).","Pour dire au revoir : « Goodbye! » ou « Bye! »"],
+    keypoint:"Hello = Bonjour · Goodbye = Au revoir",
+    quiz:[{q:"Comment dit-on « bonjour » en anglais ?",opts:["Bye","Hello","Yes","Red"],correct:1,exp:"« Hello » veut dire bonjour."},
+      {q:"Quelle couleur est « blue » ?",opts:["rouge","jaune","bleu","vert"],correct:2,exp:"« blue » veut dire bleu."},
+      {q:"Comment dit-on « au revoir » ?",opts:["Hello","My name is","Goodbye","Red"],correct:2,exp:"« Goodbye » veut dire au revoir."}],
+    exercises:[{q:"Traduis : « rouge »",type:"text",answer:"red",hint:"Couleur d'une pomme.",correction:"rouge = red."},
+      {q:"Comment dit-on « je m'appelle » en anglais ?",type:"text",answer:"my name is",hint:"3 mots.",correction:"« my name is »."}]
+  }],
+
+  /* ===== CE1 ===== */
+  "CE1|Français":[{ id:"ce1-fr-1", title:"Le présent des verbes en -ER",
+    course:["Au présent, les verbes du 1er groupe (en -ER comme chanter) se conjuguent avec des terminaisons régulières : -e, -es, -e, -ons, -ez, -ent.","Exemple : je chante, tu chantes, il/elle chante, nous chantons, vous chantez, ils/elles chantent."],
+    keypoint:"je/tu/il -e -es -e · nous -ons · vous -ez · ils -ent",
+    quiz:[{q:"Comment conjugue-t-on « jouer » avec « nous » ?",opts:["je joue","nous jouons","ils jouent","tu joues"],correct:1,exp:"Avec « nous », la terminaison est -ons."},
+      {q:"Quelle terminaison pour « ils » au présent (verbes en -er) ?",opts:["-ons","-ez","-ent","-es"],correct:2,exp:"« ils »/« elles » prend la terminaison -ent."},
+      {q:"Complète : « Tu ... (chanter) bien. »",opts:["chante","chantes","chantons","chantez"],correct:1,exp:"Avec « tu », la terminaison est -es."}],
+    exercises:[{q:"Conjugue « manger » avec « je »",type:"text",answer:"je mange",hint:"-e à la 1ère personne.",correction:"je mange."},
+      {q:"Conjugue « jouer » avec « vous »",type:"text",answer:"vous jouez",hint:"-ez avec vous.",correction:"vous jouez."}]
+  }],
+  "CE1|Mathématiques":[{ id:"ce1-ma-1", title:"L'addition et la soustraction posées",
+    course:["Pour soustraire deux nombres posés en colonnes, on retire les unités aux unités, puis les dizaines aux dizaines.","Si on n'a pas assez d'unités, on emprunte une dizaine au nombre du dessus.","Exemple : 32 − 15. Unités : 2−5 impossible, on emprunte 1 dizaine (12−5=7). Dizaines : 2 (après emprunt) −1 = 1. Résultat : 17."],
+    keypoint:"En soustraction, si je n'ai pas assez d'unités, j'emprunte une dizaine.",
+    quiz:[{q:"Combien font 9 − 4 ?",opts:["4","5","6","13"],correct:1,exp:"9−4 = 5."},
+      {q:"Dans 32−15, pourquoi emprunte-t-on une dizaine ?",opts:["Pour faire plus joli","Car 2 est plus petit que 5","Car 32 est trop grand","Ce n'est pas nécessaire"],correct:1,exp:"On ne peut pas faire 2−5 directement, on emprunte."},
+      {q:"Combien font 25 + 17 ?",opts:["32","42","41","40"],correct:1,exp:"25+17 = 42."}],
+    exercises:[{q:"Calcule : 28 − 13 = ?",type:"number",answer:15,hint:"Pas de retenue nécessaire ici.",correction:"28−13 = 15."},
+      {q:"Calcule : 19 + 14 = ?",type:"number",answer:33,hint:"9+4=13.",correction:"19+14 = 33."}]
+  }],
+  "CE1|Questionner le monde":[{ id:"ce1-qm-1", title:"Les 4 saisons",
+    course:["L'année est divisée en 4 saisons : le printemps, l'été, l'automne et l'hiver.","Chaque saison a des caractéristiques : en hiver il fait froid, en été il fait chaud, au printemps les fleurs poussent, en automne les feuilles tombent."],
+    keypoint:"4 saisons : printemps, été, automne, hiver, dans cet ordre puis ça recommence.",
+    quiz:[{q:"Quelle saison vient après l'hiver ?",opts:["l'été","le printemps","l'automne","Aucune"],correct:1,exp:"Après l'hiver vient le printemps."},
+      {q:"Pendant quelle saison fait-il le plus chaud ?",opts:["l'hiver","l'automne","l'été","le printemps"],correct:2,exp:"L'été est la saison la plus chaude."},
+      {q:"Que se passe-t-il en automne ?",opts:["les fleurs poussent","les feuilles tombent","il neige toujours","rien de spécial"],correct:1,exp:"En automne, les feuilles des arbres tombent."}],
+    exercises:[{q:"Quelle saison vient juste après l'été ?",type:"text",answer:"automne",hint:"Les feuilles commencent à tomber.",correction:"Après l'été vient l'automne."},
+      {q:"Combien y a-t-il de saisons dans une année ?",type:"number",answer:4,hint:"Compte : printemps, été, automne, hiver.",correction:"Il y a 4 saisons."}]
+  }],
+  "CE1|Histoire-Géo & EMC":[{ id:"ce1-hg-1", title:"Se repérer dans l'espace : le plan",
+    course:["Un plan représente un lieu vu de dessus, en réduisant sa taille.","Une légende explique ce que représentent les symboles ou couleurs utilisés sur le plan.","Savoir lire un plan permet de se repérer dans une pièce, une école ou un quartier."],
+    keypoint:"Un plan = un lieu vu d'en haut, en plus petit, avec une légende.",
+    quiz:[{q:"Un plan représente un lieu vu...",opts:["de côté","de dessus","de loin","de nuit"],correct:1,exp:"Un plan représente toujours une vue de dessus."},
+      {q:"À quoi sert la légende d'un plan ?",opts:["À le rendre joli","À expliquer les symboles","À compter les objets","À rien"],correct:1,exp:"La légende explique les symboles utilisés."},
+      {q:"Un plan est-il plus grand ou plus petit que le lieu réel ?",opts:["Plus grand","Plus petit","Pareil","Cela dépend du jour"],correct:1,exp:"Un plan est une réduction du lieu réel."}],
+    exercises:[{q:"À quoi sert la légende sur un plan ?",type:"text",answer:"any",hint:"Elle explique les symboles.",correction:"La légende explique ce que représentent les symboles du plan."},
+      {q:"Un plan représente un lieu vu de quel point de vue ?",type:"text",answer:"dessus",hint:"On regarde d'en haut.",correction:"Un plan est une vue de dessus."}]
+  }],
+  "CE1|Anglais":[{ id:"ce1-an-1", title:"Les nombres de 1 à 10",
+    course:["Les nombres de 1 à 10 en anglais : one, two, three, four, five, six, seven, eight, nine, ten.","On les utilise pour compter ou donner son âge : « I am seven » (j'ai sept ans)."],
+    keypoint:"one-two-three-four-five-six-seven-eight-nine-ten",
+    quiz:[{q:"Comment dit-on « cinq » en anglais ?",opts:["four","five","six","two"],correct:1,exp:"« five » veut dire cinq."},
+      {q:"Quel nombre est « eight » ?",opts:["6","7","8","9"],correct:2,exp:"« eight » veut dire huit."},
+      {q:"Comment dit-on « j'ai sept ans » ?",opts:["I am seven","I have seven","Seven I am","Am I seven"],correct:0,exp:"On dit « I am seven »."}],
+    exercises:[{q:"Traduis « three »",type:"number",answer:3,hint:"Compte sur tes doigts.",correction:"three = 3."},
+      {q:"Écris en anglais le nombre 9",type:"text",answer:"nine",hint:"Ça rime avec « fine ».",correction:"9 = nine."}]
+  }],
+
+  /* ===== CE2 (compléments) ===== */
+  "CE2|Questionner le monde":[{ id:"ce2-qm-1", title:"Les états de la matière",
+    course:["La matière existe sous 3 états : solide (la glace), liquide (l'eau) et gazeux (la vapeur d'eau).","L'eau peut changer d'état : elle fond (solide→liquide), elle s'évapore (liquide→gaz), elle gèle (liquide→solide)."],
+    keypoint:"3 états de la matière : solide, liquide, gaz.",
+    quiz:[{q:"Quel est l'état de la glace ?",opts:["liquide","gazeux","solide","aucun"],correct:2,exp:"La glace est de l'eau à l'état solide."},
+      {q:"Que se passe-t-il quand la glace fond ?",opts:["Elle devient liquide","Elle devient gazeuse","Rien","Elle devient plus dure"],correct:0,exp:"En fondant, la glace devient de l'eau liquide."},
+      {q:"Quel est l'état de la vapeur d'eau ?",opts:["solide","liquide","gazeux","aucun"],correct:2,exp:"La vapeur d'eau est de l'eau à l'état gazeux."}],
+    exercises:[{q:"Quel est l'état de l'eau dans une bouteille ?",type:"text",answer:"liquide",hint:"Elle coule.",correction:"L'eau dans une bouteille est liquide."},
+      {q:"Comment s'appelle le passage du liquide au gaz ?",type:"text",answer:"any",hint:"Ça commence par « éva »...",correction:"Ce passage s'appelle l'évaporation."}]
+  }],
+  "CE2|Histoire-Géo & EMC":[{ id:"ce2-hg-1", title:"La frise chronologique",
+    course:["Une frise chronologique permet de placer des événements dans l'ordre du temps, du plus ancien à gauche au plus récent à droite.","L'histoire se divise en grandes périodes : la Préhistoire, l'Antiquité, le Moyen Âge, les Temps modernes et l'époque contemporaine."],
+    keypoint:"Sur une frise, le plus ancien est à gauche, le plus récent à droite.",
+    quiz:[{q:"Sur une frise chronologique, où se trouve l'événement le plus ancien ?",opts:["à droite","à gauche","au milieu","en haut"],correct:1,exp:"Le plus ancien est toujours placé à gauche."},
+      {q:"Quelle période vient juste après la Préhistoire ?",opts:["le Moyen Âge","l'Antiquité","les Temps modernes","l'époque contemporaine"],correct:1,exp:"Après la Préhistoire vient l'Antiquité."},
+      {q:"À quoi sert une frise chronologique ?",opts:["À dessiner","À situer des événements dans le temps","À compter","À rien de précis"],correct:1,exp:"Elle permet de situer des événements dans le temps."}],
+    exercises:[{q:"Quelle période historique vient avant l'Antiquité ?",type:"text",answer:"any",hint:"C'est la période la plus ancienne.",correction:"La Préhistoire vient avant l'Antiquité."},
+      {q:"Sur une frise, le présent se trouve plutôt à gauche ou à droite ?",type:"text",answer:"droite",hint:"Le plus récent...",correction:"Le présent se trouve à droite."}]
+  }],
+  "CE2|Anglais":[{ id:"ce2-an-1", title:"Les animaux",
+    course:["Vocabulaire des animaux : a cat (un chat), a dog (un chien), a bird (un oiseau), a fish (un poisson).","Pour dire qu'on possède un animal : « I have a dog » (j'ai un chien)."],
+    keypoint:"a cat, a dog, a bird, a fish",
+    quiz:[{q:"Comment dit-on « un chien » en anglais ?",opts:["a cat","a dog","a bird","a fish"],correct:1,exp:"« a dog » veut dire un chien."},
+      {q:"Que veut dire « a bird » ?",opts:["un chat","un poisson","un oiseau","un chien"],correct:2,exp:"« a bird » veut dire un oiseau."},
+      {q:"Comment dit-on « j'ai un chat » ?",opts:["I have a cat","I am a cat","Cat I have","Have I a cat"],correct:0,exp:"On dit « I have a cat »."}],
+    exercises:[{q:"Traduis « un poisson »",type:"text",answer:"a fish",hint:"Il vit dans l'eau.",correction:"un poisson = a fish."},
+      {q:"Traduis « I have a dog »",type:"text",answer:"any",hint:"have = avoir.",correction:"« I have a dog » = j'ai un chien."}]
+  }],
+
+  /* ===== CM1 (compléments) ===== */
+  "CM1|Questionner le monde":[{ id:"cm1-qm-1", title:"Le cycle de l'eau",
+    course:["L'eau circule en permanence sur Terre : c'est le cycle de l'eau.","Le soleil chauffe l'eau des océans qui s'évapore et forme des nuages (évaporation et condensation).","L'eau retombe ensuite sous forme de pluie (précipitations), puis ruisselle vers les rivières et les océans."],
+    keypoint:"Évaporation → Condensation → Précipitations → Ruissellement → et ça recommence !",
+    quiz:[{q:"Qu'est-ce qui fait s'évaporer l'eau des océans ?",opts:["La lune","Le soleil","Le vent seul","Les poissons"],correct:1,exp:"La chaleur du soleil fait s'évaporer l'eau."},
+      {q:"Comment s'appelle l'eau qui tombe du ciel ?",opts:["Évaporation","Précipitations","Ruissellement","Condensation"],correct:1,exp:"On parle de précipitations."},
+      {q:"Que forment les nuages avant la pluie ?",opts:["De la glace seulement","De la vapeur d'eau condensée","Du sable","Rien"],correct:1,exp:"Les nuages sont formés de vapeur d'eau condensée."}],
+    exercises:[{q:"Comment s'appelle le passage de l'eau liquide à la vapeur ?",type:"text",answer:"any",hint:"Ça commence par « éva »...",correction:"Ce passage s'appelle l'évaporation."},
+      {q:"Comment s'appelle le phénomène quand la vapeur d'eau refroidit dans le ciel et forme des nuages ?",type:"text",answer:"any",hint:"Ça commence par « conden »...",correction:"Ce phénomène s'appelle la condensation."}]
+  }],
+  "CM1|Histoire-Géo & EMC":[{ id:"cm1-hg-1", title:"La Préhistoire",
+    course:["La Préhistoire est la période la plus ancienne de l'histoire de l'humanité, avant l'invention de l'écriture.","Les hommes préhistoriques étaient des chasseurs-cueilleurs : ils chassaient et cueillaient leur nourriture, sans la cultiver.","Ils ont découvert la maîtrise du feu, fabriqué des outils en pierre taillée, et peint sur les murs des grottes (l'art pariétal, comme à Lascaux)."],
+    keypoint:"La Préhistoire se termine avec l'invention de l'écriture.",
+    quiz:[{q:"Comment les hommes préhistoriques trouvaient-ils leur nourriture ?",opts:["Ils l'achetaient","Chasse et cueillette","Ils la cultivaient déjà","Aucune de ces réponses"],correct:1,exp:"Ils étaient chasseurs-cueilleurs."},
+      {q:"Qu'est-ce que l'art pariétal ?",opts:["De la sculpture","Des peintures sur les murs des grottes","De la musique","De la poterie"],correct:1,exp:"L'art pariétal désigne les peintures sur les parois des grottes."},
+      {q:"Qu'est-ce qui marque la fin de la Préhistoire ?",opts:["La découverte du feu","L'invention de l'écriture","La construction des pyramides","Rien de précis"],correct:1,exp:"L'invention de l'écriture marque le début de l'Histoire."}],
+    exercises:[{q:"Comment appelle-t-on les hommes qui chassent et cueillent leur nourriture ?",type:"text",answer:"any",hint:"Deux mots reliés par un trait d'union.",correction:"On les appelle des chasseurs-cueilleurs."},
+      {q:"Dans quelle grotte célèbre trouve-t-on des peintures préhistoriques ?",type:"text",answer:"lascaux",hint:"C'est en France.",correction:"La grotte de Lascaux."}]
+  }],
+  "CM1|Anglais":[{ id:"cm1-an-1", title:"Les jours de la semaine",
+    course:["Les jours de la semaine en anglais : Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday.","Pour demander quel jour on est : « What day is it today? »"],
+    keypoint:"Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday",
+    quiz:[{q:"Comment dit-on « mercredi » ?",opts:["Monday","Tuesday","Wednesday","Thursday"],correct:2,exp:"« Wednesday » veut dire mercredi."},
+      {q:"Quel jour est « Saturday » ?",opts:["vendredi","samedi","dimanche","lundi"],correct:1,exp:"« Saturday » veut dire samedi."},
+      {q:"Comment demande-t-on quel jour on est ?",opts:["What day is it today?","How are you?","What is your name?","Where are you?"],correct:0,exp:"On demande « What day is it today? »."}],
+    exercises:[{q:"Traduis « vendredi »",type:"text",answer:"friday",hint:"Ça commence par F.",correction:"vendredi = Friday."},
+      {q:"Quel est le premier jour de la semaine en anglais (souvent considéré) ?",type:"text",answer:"monday",hint:"Ça commence par M.",correction:"Monday."}]
+  }],
+
+  /* ===== CM2 ===== */
+  "CM2|Français":[{ id:"cm2-fr-1", title:"Les compléments du verbe : COD et COI",
+    course:["Le complément d'objet direct (COD) complète le verbe directement, sans préposition : <i>Je mange une pomme</i> (je mange quoi ? une pomme).","Le complément d'objet indirect (COI) est relié au verbe par une préposition (à, de...) : <i>Je parle à mon ami</i> (je parle à qui ? à mon ami).","Pour trouver le COD, on pose la question « quoi ? » ou « qui ? » après le verbe ; pour le COI, « à qui ? », « de quoi ? »."],
+    keypoint:"COD = sans préposition · COI = avec préposition (à, de...)",
+    quiz:[{q:"Dans « Je mange une pomme », quel est le COD ?",opts:["Je","mange","une pomme","Aucun"],correct:2,exp:"« une pomme » répond à « je mange quoi ? »."},
+      {q:"Dans « Je parle à mon ami », quel est le COI ?",opts:["Je","parle","à mon ami","Aucun"],correct:2,exp:"« à mon ami » est relié par la préposition « à »."},
+      {q:"Comment reconnaît-on un COD ?",opts:["Il est relié par une préposition","Il complète le verbe directement, sans préposition","Il est toujours un nom propre","Il n'existe pas"],correct:1,exp:"Le COD n'a pas de préposition devant lui."}],
+    exercises:[{q:"Trouve le COD dans : « Léo lit un livre. »",type:"text",answer:"un livre",hint:"Léo lit quoi ?",correction:"Le COD est « un livre »."},
+      {q:"Trouve le COI dans : « Elle pense à ses vacances. »",type:"text",answer:"any",hint:"Elle pense à quoi ?",correction:"Le COI est « à ses vacances »."}]
+  }],
+  "CM2|Mathématiques":[{ id:"cm2-ma-1", title:"Les nombres décimaux",
+    course:["Un nombre décimal a une partie entière et une partie décimale, séparées par une virgule : 3,75.","Après la virgule, le premier chiffre représente les dixièmes, le deuxième les centièmes.","Exemple : 3,75 = 3 unités + 7 dixièmes + 5 centièmes."],
+    keypoint:"Après la virgule : dixièmes puis centièmes.",
+    quiz:[{q:"Dans 4,28, que représente le chiffre 2 ?",opts:["Les unités","Les dixièmes","Les centièmes","Les dizaines"],correct:1,exp:"Le premier chiffre après la virgule est les dixièmes."},
+      {q:"Quel nombre est le plus grand : 3,5 ou 3,45 ?",opts:["3,5","3,45","Ils sont égaux","Impossible à dire"],correct:0,exp:"3,5 = 3,50 qui est plus grand que 3,45."},
+      {q:"Comment écrit-on « trois unités et sept dixièmes » ?",opts:["3,7","3,07","37","0,37"],correct:0,exp:"3,7 représente 3 unités et 7 dixièmes."}],
+    exercises:[{q:"Écris en chiffres : « cinq unités et deux dixièmes »",type:"text",answer:"5,2",hint:"unité,dixième",correction:"5,2."},
+      {q:"Dans 6,49, combien y a-t-il de centièmes ?",type:"number",answer:9,hint:"Le 2e chiffre après la virgule.",correction:"9 centièmes."}]
+  }],
+  "CM2|Questionner le monde":[{ id:"cm2-qm-1", title:"L'électricité et les circuits",
+    course:["Un circuit électrique simple est formé d'une pile, de fils électriques et d'une ampoule (ou autre récepteur).","Pour que le courant circule, le circuit doit être fermé (en boucle), sans coupure.","Certains matériaux conduisent l'électricité (les métaux : conducteurs), d'autres ne la conduisent pas (le plastique, le bois : isolants)."],
+    keypoint:"Le circuit doit être fermé pour que le courant circule.",
+    quiz:[{q:"Que faut-il pour qu'une ampoule s'allume dans un circuit ?",opts:["Un circuit ouvert","Un circuit fermé","Rien de spécial","De l'eau"],correct:1,exp:"Le circuit doit être fermé, sans coupure."},
+      {q:"Le métal est-il un bon conducteur d'électricité ?",opts:["Oui","Non","Cela dépend de la couleur","Jamais"],correct:0,exp:"Les métaux sont de bons conducteurs."},
+      {q:"Quel matériau est un isolant ?",opts:["Le cuivre","Le fer","Le plastique","L'aluminium"],correct:2,exp:"Le plastique est un isolant, il ne conduit pas l'électricité."}],
+    exercises:[{q:"Cite un matériau conducteur d'électricité.",type:"text",answer:"any",hint:"Pense aux métaux.",correction:"Le cuivre, le fer ou l'aluminium sont des conducteurs."},
+      {q:"Pourquoi l'ampoule ne s'allume-t-elle pas si le circuit est ouvert ?",type:"text",answer:"any",hint:"Le courant ne peut pas...",correction:"Le courant ne peut pas circuler si le circuit n'est pas fermé."}]
+  }],
+  "CM2|Histoire-Géo & EMC":[{ id:"cm2-hg-1", title:"La Révolution française",
+    course:["En 1789, le peuple français se révolte contre la monarchie absolue : c'est le début de la Révolution française.","Le 14 juillet 1789, les Parisiens prennent la Bastille, symbole du pouvoir royal.","La Déclaration des droits de l'homme et du citoyen proclame que tous les hommes naissent libres et égaux en droits."],
+    keypoint:"14 juillet 1789 : prise de la Bastille, début de la Révolution française.",
+    quiz:[{q:"En quelle année commence la Révolution française ?",opts:["1689","1789","1889","1799"],correct:1,exp:"La Révolution française commence en 1789."},
+      {q:"Que symbolise la prise de la Bastille ?",opts:["La victoire à la guerre","La fin du pouvoir royal absolu","Une fête nationale seulement","Rien de précis"],correct:1,exp:"Elle symbolise la chute du pouvoir absolu du roi."},
+      {q:"Que proclame la Déclaration des droits de l'homme ?",opts:["Le roi est le seul maître","Tous les hommes naissent libres et égaux en droits","Seuls les nobles ont des droits","Rien d'important"],correct:1,exp:"Elle proclame l'égalité et la liberté des hommes."}],
+    exercises:[{q:"À quelle date a eu lieu la prise de la Bastille ?",type:"text",answer:"14 juillet 1789",hint:"C'est devenu la fête nationale.",correction:"14 juillet 1789."},
+      {q:"Quel événement marque le début de la Révolution française ?",type:"text",answer:"any",hint:"C'est en juillet 1789.",correction:"La prise de la Bastille marque ce début."}]
+  }],
+  "CM2|Anglais":[{ id:"cm2-an-1", title:"Le présent simple et la routine",
+    course:["Le présent simple sert à parler d'habitudes : « I get up at 7. » (Je me lève à 7h.)","À la troisième personne (he/she/it), on ajoute un -s au verbe : « She gets up at 7. »"],
+    keypoint:"He/She/It + verbe + s au présent simple",
+    quiz:[{q:"Comment dit-on « il mange » correctement ?",opts:["He eat","He eats","He eating","He to eat"],correct:1,exp:"On ajoute -s à la 3e personne : « He eats »."},
+      {q:"Que veut dire « I get up at 7 » ?",opts:["Je me couche à 7h","Je me lève à 7h","Je mange à 7h","Je pars à 7h"],correct:1,exp:"« get up » veut dire se lever."},
+      {q:"Quelle terminaison ajoute-t-on au verbe avec « she » ?",opts:["-ed","-ing","-s","rien"],correct:2,exp:"On ajoute -s à la 3e personne du singulier."}],
+    exercises:[{q:"Conjugue « to play » avec « he »",type:"text",answer:"he plays",hint:"N'oublie pas le -s.",correction:"he plays."},
+      {q:"Traduis « je mange à 8 heures »",type:"text",answer:"any",hint:"I eat at...",correction:"« I eat at 8. »"}]
+  }],
+
+  /* ===== 6e (compléments) ===== */
+  "6e|Français":[{ id:"6e-fr-1", title:"Le schéma narratif",
+    course:["Un récit suit souvent un schéma narratif en 5 étapes : la situation initiale (le début, calme), l'élément perturbateur (ce qui change tout), les péripéties (les aventures), le dénouement (la résolution du problème) et la situation finale.","Repérer ces étapes aide à comprendre la construction d'une histoire."],
+    keypoint:"Situation initiale → élément perturbateur → péripéties → dénouement → situation finale",
+    quiz:[{q:"Quelle est la première étape d'un récit ?",opts:["Le dénouement","La situation initiale","Les péripéties","L'élément perturbateur"],correct:1,exp:"On commence par la situation initiale, calme."},
+      {q:"Qu'est-ce que l'élément perturbateur ?",opts:["La fin de l'histoire","Ce qui vient bouleverser la situation de départ","Le résumé","Le titre"],correct:1,exp:"C'est l'événement qui déclenche l'histoire."},
+      {q:"Comment appelle-t-on les aventures vécues par le héros ?",opts:["La situation finale","Les péripéties","L'incipit","Le dénouement"],correct:1,exp:"Les péripéties sont les aventures, les rebondissements."}],
+    exercises:[{q:"Comment s'appelle la dernière étape du schéma narratif ?",type:"text",answer:"any",hint:"C'est la toute fin de l'histoire.",correction:"La situation finale."},
+      {q:"Comment s'appelle l'événement qui déclenche l'histoire ?",type:"text",answer:"any",hint:"Il « perturbe » la situation de départ.",correction:"L'élément perturbateur."}]
+  }],
+  "6e|Histoire-Géo & EMC":[{ id:"6e-hg-1", title:"La naissance de l'écriture en Mésopotamie",
+    course:["L'écriture est inventée vers 3300 avant J.-C. en Mésopotamie (actuel Irak), par les Sumériens.","Cette écriture, appelée cunéiforme, est tracée avec un roseau taillé sur des tablettes d'argile.","L'invention de l'écriture marque la fin de la Préhistoire et le début de l'Histoire."],
+    keypoint:"L'écriture cunéiforme est inventée en Mésopotamie vers 3300 av. J.-C.",
+    quiz:[{q:"Où l'écriture est-elle inventée ?",opts:["En Égypte","En Mésopotamie","En Chine","En Grèce"],correct:1,exp:"C'est en Mésopotamie, par les Sumériens."},
+      {q:"Comment s'appelle l'écriture inventée en Mésopotamie ?",opts:["Les hiéroglyphes","Le cunéiforme","L'alphabet latin","Le braille"],correct:1,exp:"On l'appelle l'écriture cunéiforme."},
+      {q:"Que marque l'invention de l'écriture ?",opts:["La fin de l'Histoire","Le début de l'Histoire","Rien de précis","La fin du monde"],correct:1,exp:"Elle marque le passage de la Préhistoire à l'Histoire."}],
+    exercises:[{q:"Sur quel support écrivait-on en Mésopotamie ?",type:"text",answer:"any",hint:"C'est fait avec de l'argile.",correction:"On écrivait sur des tablettes d'argile."},
+      {q:"Quel peuple a inventé l'écriture cunéiforme ?",type:"text",answer:"sumeriens",hint:"Un peuple de Mésopotamie.",correction:"Les Sumériens."}]
+  }],
+  "6e|Physique-Chimie":[{ id:"6e-pc-1", title:"Les états de la matière et leurs changements",
+    course:["La matière existe sous 3 états : solide, liquide et gazeux. Elle peut changer d'état sous l'effet de la température.","La fusion (solide→liquide), la solidification (liquide→solide), la vaporisation (liquide→gaz) et la liquéfaction (gaz→liquide) sont les changements d'état les plus courants.","Exemple : la glace fond (fusion) à 0°C, l'eau bout (vaporisation) à 100°C."],
+    keypoint:"Fusion = solide→liquide · Vaporisation = liquide→gaz",
+    quiz:[{q:"Comment s'appelle le passage du solide au liquide ?",opts:["Solidification","Fusion","Vaporisation","Liquéfaction"],correct:1,exp:"C'est la fusion."},
+      {q:"À quelle température l'eau bout-elle (à pression normale) ?",opts:["0°C","50°C","100°C","200°C"],correct:2,exp:"L'eau bout à 100°C."},
+      {q:"Comment s'appelle le passage du liquide au solide ?",opts:["Fusion","Solidification","Vaporisation","Sublimation"],correct:1,exp:"C'est la solidification."}],
+    exercises:[{q:"Comment s'appelle le passage de l'état liquide à l'état gazeux ?",type:"text",answer:"vaporisation",hint:"L'eau qui bout...",correction:"La vaporisation."},
+      {q:"À quelle température la glace fond-elle ?",type:"number",answer:0,hint:"En degrés Celsius.",correction:"0°C."}]
+  }],
+  "6e|Anglais":[{ id:"6e-an-1", title:"Be et Have got",
+    course:["Le verbe « to be » (être) se conjugue : I am, you are, he/she/it is, we are, you are, they are.","« Have got » sert à exprimer la possession : « I have got a bike » (j'ai un vélo), « She has got a cat »."],
+    keypoint:"I am / you are / he is · I have got / he has got",
+    quiz:[{q:"Comment dit-on « il est » en anglais ?",opts:["he am","he is","he are","he be"],correct:1,exp:"« he is » veut dire il est."},
+      {q:"Comment dit-on « j'ai un vélo » avec have got ?",opts:["I am got a bike","I have got a bike","I has got a bike","I got have a bike"],correct:1,exp:"« I have got a bike »."},
+      {q:"Quelle forme utilise-t-on avec « she » pour have got ?",opts:["have got","has got","is got","am got"],correct:1,exp:"À la 3e personne, on utilise « has got »."}],
+    exercises:[{q:"Conjugue « to be » avec « we »",type:"text",answer:"we are",hint:"Pluriel.",correction:"we are."},
+      {q:"Traduis « elle a un chat » avec have got",type:"text",answer:"she has got a cat",hint:"3e personne du singulier.",correction:"« She has got a cat. »"}]
+  }],
+  "6e|Technologie":[{ id:"6e-tec-1", title:"Les objets techniques et leurs fonctions",
+    course:["Un objet technique est fabriqué par l'homme pour répondre à un besoin précis : un vélo permet de se déplacer, un stylo permet d'écrire.","On parle de fonction d'usage : à quoi sert l'objet ? Et de fonction d'estime : pourquoi l'objet plaît-il (sa forme, sa couleur) ?","Les objets techniques sont fabriqués à partir de matériaux choisis selon leurs propriétés (résistance, légèreté...)."],
+    keypoint:"Fonction d'usage = à quoi ça sert · Fonction d'estime = pourquoi ça plaît",
+    quiz:[{q:"Qu'est-ce que la fonction d'usage d'un objet ?",opts:["Sa couleur","À quoi il sert","Son prix","Sa marque"],correct:1,exp:"La fonction d'usage, c'est l'utilité de l'objet."},
+      {q:"Pourquoi choisit-on un matériau plutôt qu'un autre pour fabriquer un objet ?",opts:["Au hasard","Selon ses propriétés (résistance, poids...)","Toujours le même matériau","Cela n'a pas d'importance"],correct:1,exp:"On choisit le matériau selon ses propriétés."},
+      {q:"Quel est un exemple d'objet technique ?",opts:["Un nuage","Un vélo","Une montagne","Un arbre sauvage"],correct:1,exp:"Un vélo est fabriqué par l'homme : c'est un objet technique."}],
+    exercises:[{q:"Quelle est la fonction d'usage d'un parapluie ?",type:"text",answer:"any",hint:"Il protège de quoi ?",correction:"Il sert à se protéger de la pluie."},
+      {q:"Cite un matériau utilisé pour fabriquer des objets techniques.",type:"text",answer:"any",hint:"Pense au bois, au métal, au plastique...",correction:"Le bois, le métal, le plastique sont des exemples de matériaux."}]
+  }],
+
+  /* ===== 5e ===== */
+  "5e|Français":[{ id:"5e-fr-1", title:"Le présent de l'indicatif : valeurs et usages",
+    course:["Le présent de l'indicatif a plusieurs valeurs : une vérité générale (<i>L'eau bout à 100°C</i>), une action en train de se faire (<i>Je lis un livre</i>), une habitude (<i>Il se lève tous les jours à 7h</i>), ou un futur proche (<i>Je pars demain</i>).","Savoir reconnaître la valeur du présent aide à mieux comprendre un texte."],
+    keypoint:"Le présent peut exprimer une vérité générale, une action en cours, une habitude ou un futur proche.",
+    quiz:[{q:"Dans « L'eau bout à 100°C », quelle est la valeur du présent ?",opts:["Habitude","Vérité générale","Futur proche","Action en cours"],correct:1,exp:"C'est un fait toujours vrai : vérité générale."},
+      {q:"Dans « Je pars demain », quelle est la valeur du présent ?",opts:["Vérité générale","Futur proche","Habitude","Passé"],correct:1,exp:"L'action se déroulera bientôt : futur proche."},
+      {q:"Dans « Il se lève tous les jours à 7h », quelle est la valeur du présent ?",opts:["Vérité générale","Futur proche","Habitude","Action en cours"],correct:2,exp:"« tous les jours » indique une habitude."}],
+    exercises:[{q:"Quelle valeur a le présent dans « Je mange une pomme en ce moment » ?",type:"text",answer:"any",hint:"L'action se passe maintenant.",correction:"C'est une action en cours."},
+      {q:"Donne un exemple de phrase au présent de vérité générale.",type:"text",answer:"any",hint:"Un fait toujours vrai.",correction:"Exemple : « Le soleil se lève à l'est. »"}]
+  }],
+  "5e|Mathématiques":[{ id:"5e-ma-1", title:"Opérations sur les fractions",
+    course:["Pour additionner deux fractions de même dénominateur, on additionne les numérateurs et on garde le dénominateur : 2/5 + 1/5 = 3/5.","Pour multiplier deux fractions, on multiplie les numérateurs entre eux et les dénominateurs entre eux : 2/3 × 1/4 = 2/12."],
+    keypoint:"Même dénominateur : on additionne les numérateurs · Multiplication : numérateurs entre eux, dénominateurs entre eux.",
+    quiz:[{q:"Combien font 2/7 + 3/7 ?",opts:["5/7","5/14","6/7","2/7"],correct:0,exp:"On garde le dénominateur 7 et on additionne 2+3=5."},
+      {q:"Combien font 1/2 × 1/3 ?",opts:["1/5","2/6","1/6","1/3"],correct:2,exp:"1×1=1 et 2×3=6, donc 1/6."},
+      {q:"Pour additionner 1/4 et 2/4, que fait-on ?",opts:["On additionne numérateurs et dénominateurs","On additionne les numérateurs seulement","On multiplie","On ne peut pas"],correct:1,exp:"Même dénominateur : on additionne juste les numérateurs."}],
+    exercises:[{q:"Calcule : 3/8 + 2/8 = ?",type:"text",answer:"5/8",hint:"Même dénominateur.",correction:"3/8+2/8 = 5/8."},
+      {q:"Calcule : 1/2 × 2/3 = ?",type:"text",answer:"2/6",hint:"Numérateurs entre eux, dénominateurs entre eux.",correction:"1×2=2, 2×3=6, donc 2/6."}]
+  }],
+  "5e|Histoire-Géo & EMC":[{ id:"5e-hg-1", title:"La société féodale au Moyen Âge",
+    course:["Au Moyen Âge, la société est organisée autour de la féodalité : le roi accorde des terres (des fiefs) à des seigneurs en échange de fidélité et d'aide militaire.","Les seigneurs vivent dans des châteaux forts et protègent les paysans qui travaillent leurs terres.","Cette relation d'échange entre seigneur et vassal s'appelle le lien de vassalité."],
+    keypoint:"Lien de vassalité : le seigneur donne un fief, le vassal lui doit fidélité et aide militaire.",
+    quiz:[{q:"Qu'est-ce qu'un fief ?",opts:["Un impôt","Une terre donnée par le roi ou un seigneur","Un type de château","Un paysan"],correct:1,exp:"Un fief est une terre accordée en échange de fidélité."},
+      {q:"Que doit le vassal à son seigneur ?",opts:["De l'argent seulement","Fidélité et aide militaire","Rien","Des terres"],correct:1,exp:"Le vassal doit fidélité et aide militaire à son seigneur."},
+      {q:"Où vivent les seigneurs au Moyen Âge ?",opts:["Dans des huttes","Dans des châteaux forts","Dans des villes modernes","Sur des bateaux"],correct:1,exp:"Les seigneurs vivent dans des châteaux forts."}],
+    exercises:[{q:"Comment s'appelle la relation d'échange entre seigneur et vassal ?",type:"text",answer:"any",hint:"Ça contient le mot « vassal ».",correction:"Le lien de vassalité."},
+      {q:"Qui travaille les terres des seigneurs ?",type:"text",answer:"any",hint:"Ce sont les habitants des campagnes.",correction:"Les paysans travaillent les terres."}]
+  }],
+  "5e|SVT":[{ id:"5e-svt-1", title:"Le peuplement d'un milieu de vie",
+    course:["Un milieu de vie est peuplé d'êtres vivants adaptés aux conditions du lieu : température, lumière, présence d'eau.","La répartition des êtres vivants dans un milieu dépend de ces facteurs : certaines espèces ne supportent pas le froid, d'autres ont besoin de beaucoup de lumière.","L'ensemble des espèces vivant dans un milieu forme sa biodiversité."],
+    keypoint:"Le peuplement d'un milieu dépend de facteurs comme la température, la lumière et l'eau.",
+    quiz:[{q:"Quel facteur peut influencer la répartition des êtres vivants ?",opts:["La couleur du ciel","La température","Le jour de la semaine","Rien de précis"],correct:1,exp:"La température est un facteur important."},
+      {q:"Comment appelle-t-on l'ensemble des espèces d'un milieu ?",opts:["La météo","La biodiversité","La géologie","La météorologie"],correct:1,exp:"On appelle cela la biodiversité."},
+      {q:"Pourquoi certaines espèces ne vivent-elles pas dans des milieux trop froids ?",opts:["Elles ne sont pas adaptées à ce climat","Elles n'aiment pas le silence","Cela n'a aucun rapport","Toutes les espèces vivent partout"],correct:0,exp:"Elles ne sont pas adaptées aux conditions de ce milieu."}],
+    exercises:[{q:"Cite un facteur qui influence le peuplement d'un milieu.",type:"text",answer:"any",hint:"Pense à la température, la lumière, l'eau.",correction:"La température, la lumière ou l'eau sont des exemples."},
+      {q:"Comment appelle-t-on la diversité des espèces dans un milieu ?",type:"text",answer:"biodiversite",hint:"Ça commence par « bio ».",correction:"La biodiversité."}]
+  }],
+  "5e|Physique-Chimie":[{ id:"5e-pc-1", title:"Les mélanges : homogènes et hétérogènes",
+    course:["Un mélange homogène est un mélange dans lequel on ne distingue plus les différents constituants : par exemple, de l'eau salée.","Un mélange hétérogène laisse voir distinctement ses différents constituants : par exemple, de l'eau et de l'huile, ou de l'eau et du sable.","On peut séparer les constituants d'un mélange hétérogène par filtration ou décantation."],
+    keypoint:"Homogène = on ne voit qu'un seul aspect · Hétérogène = on distingue plusieurs parties.",
+    quiz:[{q:"L'eau salée est-elle un mélange homogène ou hétérogène ?",opts:["Homogène","Hétérogène","Ni l'un ni l'autre","Cela dépend de la couleur"],correct:0,exp:"On ne voit plus le sel : c'est homogène."},
+      {q:"Quel mélange est hétérogène ?",opts:["Eau + sucre","Eau + sel","Eau + huile","Eau + sirop"],correct:2,exp:"L'eau et l'huile ne se mélangent pas : c'est hétérogène."},
+      {q:"Comment peut-on séparer le sable de l'eau ?",opts:["Par filtration","En attendant qu'ils fusionnent","Impossible","En chauffant seulement"],correct:0,exp:"La filtration sépare le solide du liquide."}],
+    exercises:[{q:"L'eau et le sable forment-ils un mélange homogène ou hétérogène ?",type:"text",answer:"heterogene",hint:"On voit les deux parties séparément.",correction:"Un mélange hétérogène."},
+      {q:"Quelle technique permet de séparer un solide d'un liquide ?",type:"text",answer:"filtration",hint:"Ça utilise un filtre.",correction:"La filtration."}]
+  }],
+  "5e|Anglais":[{ id:"5e-an-1", title:"Le prétérit (past simple)",
+    course:["Le prétérit sert à parler d'actions passées et terminées. Pour les verbes réguliers, on ajoute -ed : « I played football yesterday. »","Beaucoup de verbes sont irréguliers et changent complètement : go → went, be → was/were, have → had."],
+    keypoint:"Verbes réguliers : +ed · Verbes irréguliers : forme à apprendre par cœur (go→went...)",
+    quiz:[{q:"Quel est le prétérit régulier de « play » ?",opts:["played","playing","plays","play"],correct:0,exp:"On ajoute -ed : played."},
+      {q:"Quel est le prétérit de « go » ?",opts:["goed","went","gone","going"],correct:1,exp:"« go » est irrégulier : went."},
+      {q:"Quel est le prétérit de « be » avec « I » ?",opts:["am","is","was","were"],correct:2,exp:"« I was » est le prétérit de « I am »."}],
+    exercises:[{q:"Conjugue « to watch » au prétérit avec « she »",type:"text",answer:"she watched",hint:"Verbe régulier, +ed.",correction:"she watched."},
+      {q:"Quel est le prétérit de « have » ?",type:"text",answer:"had",hint:"Verbe irrégulier.",correction:"had."}]
+  }],
+  "5e|Technologie":[{ id:"5e-tec-1", title:"Le circuit électrique et les objets connectés",
+    course:["Un objet connecté utilise souvent un capteur (qui détecte une information : lumière, température...) et un actionneur (qui agit : moteur, ampoule...).","Un programme informatique simple commande l'objet : si le capteur détecte telle information, alors l'actionneur fait telle action.","Exemple : un volet roulant automatique qui se ferme quand un capteur détecte la nuit."],
+    keypoint:"Capteur = détecte une information · Actionneur = agit en conséquence",
+    quiz:[{q:"Quel est le rôle d'un capteur ?",opts:["Agir sur l'environnement","Détecter une information","Stocker de l'énergie","Aucun rôle précis"],correct:1,exp:"Le capteur détecte une information."},
+      {q:"Quel est le rôle d'un actionneur ?",opts:["Détecter une information","Agir (bouger, s'allumer...)","Rien","Calculer seulement"],correct:1,exp:"L'actionneur agit en fonction de l'information reçue."},
+      {q:"Quel exemple illustre un objet connecté ?",opts:["Un crayon","Un volet automatique avec capteur","Une chaise","Un livre"],correct:1,exp:"Le volet automatique utilise un capteur et un actionneur."}],
+    exercises:[{q:"Cite un exemple de capteur.",type:"text",answer:"any",hint:"Il détecte la lumière, la température...",correction:"Un capteur de lumière ou de température, par exemple."},
+      {q:"Cite un exemple d'actionneur.",type:"text",answer:"any",hint:"Il agit (bouge, s'allume...).",correction:"Un moteur ou une ampoule, par exemple."}]
+  }],
+
+  /* ===== 4e ===== */
+  "4e|Français":[{ id:"4e-fr-1", title:"Le discours rapporté (direct et indirect)",
+    course:["Le discours direct rapporte les paroles telles qu'elles ont été dites, entre guillemets : <i>Il dit : « Je suis fatigué. »</i>","Le discours indirect rapporte les paroles sans guillemets, intégrées dans une phrase, avec des transformations (pronoms, parfois temps) : <i>Il dit qu'il est fatigué.</i>"],
+    keypoint:"Discours direct = guillemets · Discours indirect = pas de guillemets, phrase transformée",
+    quiz:[{q:"Quelle phrase est au discours direct ?",opts:["Il dit qu'il est content.","Il dit : « Je suis content. »","Il a dit être content.","Il semblait content."],correct:1,exp:"Les guillemets indiquent le discours direct."},
+      {q:"Que faut-il transformer souvent au discours indirect ?",opts:["Rien du tout","Les pronoms et parfois les temps","Seulement la ponctuation","La couleur du texte"],correct:1,exp:"On transforme les pronoms et parfois les temps verbaux."},
+      {q:"Le discours indirect utilise-t-il des guillemets ?",opts:["Oui, toujours","Non","Parfois seulement","Cela dépend du verbe"],correct:1,exp:"Le discours indirect n'utilise jamais de guillemets."}],
+    exercises:[{q:"Transforme au discours indirect : Il dit : « Je pars. » → Il dit qu'...",type:"text",answer:"any",hint:"Remplace « je » par « il ».",correction:"« Il dit qu'il part. »"},
+      {q:"Le discours direct se reconnaît à quel signe de ponctuation ?",type:"text",answer:"any",hint:"Ce sont des petits chevrons « ».",correction:"Les guillemets."}]
+  }],
+  "4e|Mathématiques":[{ id:"4e-ma-1", title:"Le théorème de Pythagore",
+    course:["Dans un triangle rectangle, le théorème de Pythagore relie les longueurs des côtés : le carré de l'hypoténuse est égal à la somme des carrés des deux autres côtés.","Formule : si l'hypoténuse est c et les deux autres côtés a et b, alors a² + b² = c².","L'hypoténuse est toujours le côté le plus long, opposé à l'angle droit."],
+    keypoint:"a² + b² = c² (c = hypoténuse, le côté le plus long)",
+    quiz:[{q:"Le théorème de Pythagore s'applique à quel type de triangle ?",opts:["Tout triangle","Le triangle rectangle","Le triangle équilatéral","Aucun triangle"],correct:1,exp:"Il s'applique uniquement au triangle rectangle."},
+      {q:"Quel côté est l'hypoténuse ?",opts:["Le plus court","Le côté opposé à l'angle droit (le plus long)","N'importe lequel","Il n'y en a pas"],correct:1,exp:"L'hypoténuse est le côté le plus long, opposé à l'angle droit."},
+      {q:"Un triangle rectangle a des côtés 3 et 4. Que vaut l'hypoténuse ?",opts:["5","6","7","12"],correct:0,exp:"3²+4²=9+16=25, racine carrée de 25 = 5."}],
+    exercises:[{q:"Un triangle rectangle a pour côtés 6 et 8. Calcule l'hypoténuse.",type:"number",answer:10,hint:"6²+8²=36+64=100.",correction:"L'hypoténuse mesure 10."},
+      {q:"Quelle est la formule du théorème de Pythagore ?",type:"text",answer:"any",hint:"Avec a, b et c (hypoténuse).",correction:"a² + b² = c²."}]
+  }],
+  "4e|Histoire-Géo & EMC":[{ id:"4e-hg-1", title:"La Révolution française et l'Empire",
+    course:["Après 1789, la France connaît plusieurs régimes : la monarchie constitutionnelle, puis la République (1792).","En 1799, Napoléon Bonaparte prend le pouvoir par un coup d'État. En 1804, il se fait sacrer Empereur des Français.","Napoléon mène de nombreuses guerres en Europe et impose le Code civil, qui unifie les lois en France."],
+    keypoint:"1792 : République · 1799 : coup d'État de Napoléon · 1804 : Napoléon devient Empereur",
+    quiz:[{q:"En quelle année la République est-elle proclamée ?",opts:["1789","1792","1799","1804"],correct:1,exp:"La République est proclamée en 1792."},
+      {q:"Comment Napoléon prend-il le pouvoir en 1799 ?",opts:["Par élection","Par un coup d'État","Par héritage","Par tirage au sort"],correct:1,exp:"Il prend le pouvoir par un coup d'État."},
+      {q:"Qu'est-ce que le Code civil ?",opts:["Un impôt","Un texte qui unifie les lois en France","Une armée","Un drapeau"],correct:1,exp:"Le Code civil unifie les lois dans tout le pays."}],
+    exercises:[{q:"En quelle année Napoléon devient-il Empereur ?",type:"number",answer:1804,hint:"5 ans après son coup d'État.",correction:"1804."},
+      {q:"Quel texte de loi Napoléon impose-t-il en France ?",type:"text",answer:"any",hint:"Il unifie les lois.",correction:"Le Code civil."}]
+  }],
+  "4e|SVT":[{ id:"4e-svt-1", title:"La reproduction humaine",
+    course:["À la puberté, le corps change et devient capable de se reproduire grâce aux organes reproducteurs.","La fécondation est la rencontre d'un spermatozoïde (cellule reproductrice masculine) et d'un ovule (cellule reproductrice féminine), qui donne naissance à un embryon.","La grossesse dure environ 9 mois chez l'être humain, période durant laquelle l'embryon puis le fœtus se développent dans l'utérus."],
+    keypoint:"Fécondation = spermatozoïde + ovule → embryon",
+    quiz:[{q:"Qu'est-ce que la fécondation ?",opts:["La naissance du bébé","La rencontre d'un spermatozoïde et d'un ovule","La puberté","Aucune de ces réponses"],correct:1,exp:"C'est la rencontre des deux cellules reproductrices."},
+      {q:"Combien de temps dure une grossesse humaine environ ?",opts:["3 mois","6 mois","9 mois","12 mois"],correct:2,exp:"Une grossesse dure environ 9 mois."},
+      {q:"Où se développe l'embryon puis le fœtus ?",opts:["Dans le cœur","Dans l'utérus","Dans les poumons","Dans l'estomac"],correct:1,exp:"Il se développe dans l'utérus."}],
+    exercises:[{q:"Comment s'appelle la cellule reproductrice masculine ?",type:"text",answer:"any",hint:"Elle est produite par les testicules.",correction:"Le spermatozoïde."},
+      {q:"Comment s'appelle la cellule reproductrice féminine ?",type:"text",answer:"ovule",hint:"Elle est produite par les ovaires.",correction:"L'ovule."}]
+  }],
+  "4e|Physique-Chimie":[{ id:"4e-pc-1", title:"La tension électrique",
+    course:["La tension électrique se mesure entre deux points d'un circuit, à l'aide d'un voltmètre branché en dérivation (en parallèle).","L'unité de la tension est le volt (V).","Dans un circuit en série, la tension totale se répartit entre les différents composants."],
+    keypoint:"La tension se mesure en volts (V), avec un voltmètre branché en dérivation.",
+    quiz:[{q:"Quel appareil mesure la tension électrique ?",opts:["L'ampèremètre","Le voltmètre","Le thermomètre","La balance"],correct:1,exp:"On utilise un voltmètre."},
+      {q:"Quelle est l'unité de la tension électrique ?",opts:["L'ampère","Le volt","Le watt","Le ohm"],correct:1,exp:"L'unité de la tension est le volt."},
+      {q:"Comment branche-t-on un voltmètre ?",opts:["En série","En dérivation (parallèle)","Il ne se branche pas","N'importe comment"],correct:1,exp:"Le voltmètre se branche en dérivation."}],
+    exercises:[{q:"Quelle est l'unité de la tension électrique (abréviation) ?",type:"text",answer:"v",hint:"Une seule lettre.",correction:"V (volt)."},
+      {q:"Quel appareil utilise-t-on pour mesurer une tension ?",type:"text",answer:"voltmetre",hint:"Son nom contient « volt ».",correction:"Le voltmètre."}]
+  }],
+  "4e|Anglais":[{ id:"4e-an-1", title:"Le present perfect",
+    course:["Le present perfect se forme avec have/has + participe passé : « I have visited London. »","On l'utilise pour parler d'une expérience de vie (sans préciser quand) ou d'une action récente liée au présent : « Have you ever been to Paris? »"],
+    keypoint:"have/has + participe passé. Ex : I have eaten, she has seen",
+    quiz:[{q:"Comment forme-t-on le present perfect ?",opts:["be + V-ing","have/has + participe passé","will + verbe","verbe + ed seulement"],correct:1,exp:"have/has + participe passé."},
+      {q:"Quelle phrase est au present perfect ?",opts:["I eat breakfast.","I have eaten breakfast.","I am eating breakfast.","I will eat breakfast."],correct:1,exp:"« have eaten » est le present perfect."},
+      {q:"Quel mot accompagne souvent le present perfect pour une expérience ?",opts:["Yesterday","Ever / never","Tomorrow","Last week"],correct:1,exp:"« ever »/« never » accompagnent souvent le present perfect."}],
+    exercises:[{q:"Conjugue « to see » au present perfect avec « she »",type:"text",answer:"she has seen",hint:"has + participe passé de see.",correction:"she has seen."},
+      {q:"Complète : « I ___ (visit) Paris. » (present perfect)",type:"text",answer:"have visited",hint:"have + participe passé.",correction:"I have visited Paris."}]
+  }],
+  "4e|Technologie":[{ id:"4e-tec-1", title:"Introduction à la programmation et l'algorithme",
+    course:["Un algorithme est une suite ordonnée d'instructions permettant de résoudre un problème ou d'effectuer une tâche.","En programmation, on utilise souvent des conditions : « si... alors... » pour que le programme prenne des décisions.","Exemple : « Si la lumière est faible, alors allume la lampe » est un algorithme simple."],
+    keypoint:"Un algorithme est une suite d'instructions ordonnées pour résoudre un problème.",
+    quiz:[{q:"Qu'est-ce qu'un algorithme ?",opts:["Un type d'ordinateur","Une suite ordonnée d'instructions","Un langage uniquement","Un virus informatique"],correct:1,exp:"Un algorithme est une suite ordonnée d'instructions."},
+      {q:"Que permet une condition « si... alors... » ?",opts:["De répéter une boucle infinie","De faire prendre une décision au programme","De supprimer le programme","Rien de précis"],correct:1,exp:"Elle permet au programme de réagir selon une situation."},
+      {q:"Quel est un exemple d'algorithme simple ?",opts:["Une chanson","Si la lumière est faible, alors allume la lampe","Un dessin","Une couleur"],correct:1,exp:"C'est une instruction conditionnelle simple."}],
+    exercises:[{q:"Donne un exemple de condition « si... alors... » de ton invention.",type:"text",answer:"any",hint:"Pense à une situation du quotidien.",correction:"Exemple : « Si il pleut, alors je prends un parapluie. »"},
+      {q:"Qu'est-ce qu'un algorithme, en une phrase ?",type:"text",answer:"any",hint:"Une suite d'instructions...",correction:"C'est une suite ordonnée d'instructions pour résoudre un problème."}]
+  }],
+
+  /* ===== 3e ===== */
+  "3e|Français":[{ id:"3e-fr-1", title:"L'argumentation : thèse et arguments",
+    course:["Argumenter, c'est défendre une thèse (une opinion) à l'aide d'arguments (des raisons) et d'exemples qui les illustrent.","Des mots de liaison (d'abord, ensuite, de plus, enfin) permettent d'organiser clairement les arguments.","Un bon texte argumentatif anticipe aussi les objections possibles pour mieux convaincre."],
+    keypoint:"Thèse = l'opinion défendue · Arguments = les raisons · Exemples = les preuves concrètes",
+    quiz:[{q:"Qu'est-ce qu'une thèse dans un texte argumentatif ?",opts:["Un exemple","L'opinion défendue","Une question","Une conclusion seulement"],correct:1,exp:"La thèse est l'opinion défendue dans le texte."},
+      {q:"À quoi servent les exemples dans une argumentation ?",opts:["À faire joli","À illustrer et prouver les arguments","À remplacer la thèse","À rien"],correct:1,exp:"Les exemples illustrent et renforcent les arguments."},
+      {q:"Quel mot peut introduire un nouvel argument ?",opts:["Hier","De plus","Demain","Ailleurs"],correct:1,exp:"« De plus » est un connecteur logique d'ajout."}],
+    exercises:[{q:"Donne un exemple de mot de liaison utilisé en argumentation.",type:"text",answer:"any",hint:"Pense à « d'abord », « ensuite »...",correction:"Exemples : d'abord, ensuite, de plus, enfin."},
+      {q:"En une phrase, définis ce qu'est un argument.",type:"text",answer:"any",hint:"C'est une raison qui soutient la thèse.",correction:"Un argument est une raison qui appuie la thèse défendue."}]
+  }],
+  "3e|Mathématiques":[{ id:"3e-ma-1", title:"Le théorème de Thalès",
+    course:["Le théorème de Thalès permet de calculer des longueurs dans des configurations de triangles emboîtés avec des droites parallèles.","Si deux droites sécantes sont coupées par deux droites parallèles, alors les longueurs sont proportionnelles.","Ce théorème est très utilisé pour calculer une distance qu'on ne peut pas mesurer directement."],
+    keypoint:"Droites parallèles + triangles emboîtés → longueurs proportionnelles (théorème de Thalès)",
+    quiz:[{q:"Le théorème de Thalès concerne quelles droites ?",opts:["Des droites perpendiculaires","Des droites parallèles","Des droites quelconques","Aucune droite"],correct:1,exp:"Il concerne des droites parallèles."},
+      {q:"À quoi sert le théorème de Thalès ?",opts:["À calculer des aires uniquement","À calculer des longueurs proportionnelles","À résoudre des équations du second degré","À rien de précis"],correct:1,exp:"Il sert à calculer des longueurs proportionnelles."},
+      {q:"Le théorème de Thalès s'applique à quelle figure ?",opts:["Un cercle","Des triangles emboîtés avec parallèles","Un carré seul","Une droite seule"],correct:1,exp:"Il s'applique à des triangles emboîtés avec des parallèles."}],
+    exercises:[{q:"Le théorème de Thalès permet de calculer des longueurs grâce à quelle propriété ?",type:"text",answer:"any",hint:"Les longueurs sont...",correction:"Grâce à la proportionnalité des longueurs."},
+      {q:"Cite une situation où le théorème de Thalès est utile.",type:"text",answer:"any",hint:"Mesurer une distance inaccessible...",correction:"Par exemple, calculer la hauteur d'un arbre sans grimper dessus."}]
+  }],
+  "3e|Histoire-Géo & EMC":[{ id:"3e-hg-1", title:"La Première Guerre mondiale",
+    course:["La Première Guerre mondiale oppose de 1914 à 1918 deux camps : la Triple Entente et la Triple Alliance.","C'est une guerre de tranchées : les soldats combattent dans des tranchées creusées dans le sol, dans des conditions très difficiles.","L'armistice est signé le 11 novembre 1918, marquant la fin des combats."],
+    keypoint:"1914-1918 : Première Guerre mondiale · Armistice signé le 11 novembre 1918",
+    quiz:[{q:"Entre quelles années se déroule la Première Guerre mondiale ?",opts:["1900-1910","1914-1918","1939-1945","1920-1925"],correct:1,exp:"Elle se déroule de 1914 à 1918."},
+      {q:"Comment appelle-t-on les soldats combattant dans des tranchées ?",opts:["Des marins","Des poilus","Des chevaliers","Des pilotes"],correct:1,exp:"On les appelle les poilus."},
+      {q:"Quand l'armistice est-il signé ?",opts:["14 juillet 1918","11 novembre 1918","1er janvier 1919","8 mai 1918"],correct:1,exp:"L'armistice est signé le 11 novembre 1918."}],
+    exercises:[{q:"En quelle année commence la Première Guerre mondiale ?",type:"number",answer:1914,hint:"C'est le début du conflit.",correction:"1914."},
+      {q:"Quelle date marque la fin des combats en 1918 ?",type:"text",answer:"any",hint:"En novembre.",correction:"Le 11 novembre 1918."}]
+  }],
+  "3e|SVT":[{ id:"3e-svt-1", title:"L'hérédité et la transmission des gènes",
+    course:["Les caractères héréditaires (couleur des yeux, groupe sanguin...) sont transmis des parents aux enfants grâce aux gènes, portés par les chromosomes.","Chaque enfant reçoit la moitié de ses chromosomes de sa mère et la moitié de son père.","Un gène est un segment d'ADN qui contient une information précise sur un caractère."],
+    keypoint:"Les gènes, portés par les chromosomes, transmettent les caractères héréditaires des parents aux enfants.",
+    quiz:[{q:"Qu'est-ce qu'un gène ?",opts:["Un organe","Un segment d'ADN porteur d'une information","Un type de cellule","Une maladie"],correct:1,exp:"Un gène est un segment d'ADN."},
+      {q:"D'où viennent les chromosomes d'un enfant ?",opts:["Uniquement de la mère","Uniquement du père","Moitié mère, moitié père","D'aucun des deux"],correct:2,exp:"L'enfant reçoit la moitié de chaque parent."},
+      {q:"Où sont portés les gènes ?",opts:["Dans le sang seulement","Sur les chromosomes","Dans les muscles","Dans les os uniquement"],correct:1,exp:"Les gènes sont portés par les chromosomes."}],
+    exercises:[{q:"Qu'est-ce qui porte les gènes dans la cellule ?",type:"text",answer:"any",hint:"Ils sont dans le noyau.",correction:"Les chromosomes portent les gènes."},
+      {q:"Quelle proportion de chromosomes un enfant reçoit-il de chaque parent ?",type:"text",answer:"any",hint:"Une part égale.",correction:"La moitié de chaque parent."}]
+  }],
+  "3e|Physique-Chimie":[{ id:"3e-pc-1", title:"Les atomes et les molécules",
+    course:["La matière est constituée d'atomes, eux-mêmes composés d'un noyau (protons et neutrons) entouré d'électrons.","Une molécule est un assemblage de plusieurs atomes liés entre eux : par exemple, l'eau (H2O) est composée de 2 atomes d'hydrogène et 1 atome d'oxygène.","Une formule chimique indique la composition d'une molécule."],
+    keypoint:"Atome = noyau + électrons · Molécule = assemblage d'atomes (ex: H2O)",
+    quiz:[{q:"De quoi est composé le noyau d'un atome ?",opts:["D'électrons seulement","De protons et de neutrons","D'eau","De rien"],correct:1,exp:"Le noyau contient protons et neutrons."},
+      {q:"Que représente la formule H2O ?",opts:["Une seule molécule d'hydrogène","Une molécule d'eau (2 H + 1 O)","Un atome d'oxygène seul","Un gaz inconnu"],correct:1,exp:"H2O représente une molécule d'eau."},
+      {q:"Qu'est-ce qu'une molécule ?",opts:["Un seul atome isolé","Un assemblage de plusieurs atomes liés","Une particule de lumière","Un état de la matière"],correct:1,exp:"Une molécule est un assemblage d'atomes."}],
+    exercises:[{q:"Combien d'atomes d'hydrogène contient une molécule d'eau ?",type:"number",answer:2,hint:"Regarde le « 2 » dans H2O.",correction:"2 atomes d'hydrogène."},
+      {q:"Que représentent les lettres H et O dans H2O ?",type:"text",answer:"any",hint:"Ce sont des éléments chimiques.",correction:"H = hydrogène, O = oxygène."}]
+  }],
+  "3e|Anglais":[{ id:"3e-an-1", title:"Le futur (will / going to)",
+    course:["« Will » exprime une prédiction ou une décision spontanée : « I think it will rain. »","« Going to » exprime un projet ou une intention déjà décidée : « I am going to study tonight. »"],
+    keypoint:"Will = prédiction/décision spontanée · Going to = projet déjà prévu",
+    quiz:[{q:"Quelle structure exprime un projet déjà prévu ?",opts:["will","going to","present simple","past simple"],correct:1,exp:"« going to » exprime un projet déjà décidé."},
+      {q:"Quelle phrase exprime une prédiction ?",opts:["I am going to study.","I think it will rain.","I study every day.","I studied yesterday."],correct:1,exp:"« will » exprime une prédiction."},
+      {q:"Comment se forme « going to » ?",opts:["will + verbe","be + going to + verbe","have + verbe","verbe + ed"],correct:1,exp:"be + going to + verbe de base."}],
+    exercises:[{q:"Traduis avec « going to » : « Je vais étudier ce soir. »",type:"text",answer:"i am going to study tonight",hint:"be + going to + verbe.",correction:"« I am going to study tonight. »"},
+      {q:"Traduis avec « will » : « Il pleuvra peut-être. »",type:"text",answer:"any",hint:"will + verbe.",correction:"« It will rain. »"}]
+  }],
+  "3e|Technologie":[{ id:"3e-tec-1", title:"Les objets techniques et l'impact environnemental",
+    course:["Tout objet technique a un cycle de vie : extraction des matières premières, fabrication, utilisation, puis fin de vie (recyclage ou déchet).","L'éco-conception consiste à concevoir des objets en réduisant leur impact sur l'environnement, dès leur fabrication.","Le recyclage permet de réutiliser des matériaux plutôt que d'en extraire de nouveaux, ce qui limite la pollution."],
+    keypoint:"Cycle de vie : matières premières → fabrication → utilisation → fin de vie (recyclage)",
+    quiz:[{q:"Qu'est-ce que le cycle de vie d'un objet ?",opts:["Sa durée de garantie","Les étapes de sa fabrication à sa fin de vie","Son prix de vente","Sa couleur"],correct:1,exp:"C'est l'ensemble des étapes de sa fabrication à sa fin de vie."},
+      {q:"Qu'est-ce que l'éco-conception ?",opts:["Fabriquer le moins cher possible","Concevoir en réduisant l'impact environnemental","Ignorer l'environnement","Utiliser uniquement du plastique"],correct:1,exp:"L'éco-conception réduit l'impact environnemental dès la conception."},
+      {q:"Pourquoi recycler les matériaux ?",opts:["Pour faire plus de déchets","Pour limiter l'extraction de nouvelles matières et la pollution","Cela n'a aucun intérêt","Pour gagner du temps seulement"],correct:1,exp:"Le recyclage limite l'extraction de nouvelles ressources et la pollution."}],
+    exercises:[{q:"Cite une étape du cycle de vie d'un objet.",type:"text",answer:"any",hint:"De la fabrication à la fin de vie.",correction:"Exemple : la fabrication, l'utilisation ou le recyclage."},
+      {q:"Qu'est-ce que le recyclage permet d'éviter ?",type:"text",answer:"any",hint:"Pense à l'extraction de nouvelles matières.",correction:"Il évite d'extraire de nouvelles matières premières et limite la pollution."}]
+  }]
+};
+
+/* =========================================================
+   STATE — persisted in localStorage (simulates a shared backend
+   for the family's single device/browser)
+   ========================================================= */
+function loadState(){
+  const raw = localStorage.getItem("enavant_state");
+  if (raw) return JSON.parse(raw);
+  return {
+    kids:{
+      e1:{ level:null, points:0, progress:{}, results:[] },
+      e2:{ level:null, points:0, progress:{}, results:[] }
+    }
+  };
+}
+function saveState(){ localStorage.setItem("enavant_state", JSON.stringify(STATE)); }
+let STATE = loadState();
+
+let SESSION = null;       // 'admin' | 'e1' | 'e2'
+let PENDING_SESSION = null;
+let PIN_BUFFER = "";
+let CURRENT_SUBJECT = null;
+let CURRENT_CHAPTER = null;
+let SPEAKING = false;
+let TUTOR_HISTORY = [];
+
+/* =========================================================
+   PIN MODAL
+   ========================================================= */
+function askPin(sessionId){
+  PENDING_SESSION = sessionId;
+  PIN_BUFFER = "";
+  const cfg = SESSIONS[sessionId];
+  document.getElementById('pin-avatar').className = 'avatar-badge ' + cfg.avatarClass;
+  document.getElementById('pin-avatar').textContent = cfg.emoji;
+  document.getElementById('pin-title').textContent = cfg.name;
+  document.getElementById('pin-sub').textContent = "Entre le code à 4 chiffres";
+  document.getElementById('pin-error').textContent = "";
+  renderPinDots();
+  document.getElementById('pin-modal').classList.remove('hidden');
+}
+function closePin(){
+  document.getElementById('pin-modal').classList.add('hidden');
+  PENDING_SESSION = null;
+  PIN_BUFFER = "";
+}
+function renderPinDots(){
+  const dots = document.querySelectorAll('#pin-dots span');
+  dots.forEach((d,i)=> d.classList.toggle('filled', i < PIN_BUFFER.length));
+}
+function pinPress(digit){
+  if (PIN_BUFFER.length >= 4) return;
+  PIN_BUFFER += digit;
+  renderPinDots();
+  if (PIN_BUFFER.length === 4){
+    setTimeout(checkPin, 150);
+  }
+}
+function pinDel(){ PIN_BUFFER = PIN_BUFFER.slice(0,-1); renderPinDots(); document.getElementById('pin-error').textContent=""; }
+function pinClear(){ PIN_BUFFER = ""; renderPinDots(); document.getElementById('pin-error').textContent=""; }
+function checkPin(){
+  const cfg = SESSIONS[PENDING_SESSION];
+  if (PIN_BUFFER === cfg.pin){
+    const sessionId = PENDING_SESSION;
+    closePin();
+    loginAs(sessionId);
+  } else {
+    document.getElementById('pin-error').textContent = "Code incorrect, réessaie";
+    PIN_BUFFER = "";
+    renderPinDots();
+  }
+}
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+function showScreen(id){
+  document.querySelectorAll('#app-shell .screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function setAvatarBadge(el, sessionId){
+  const cfg = SESSIONS[sessionId];
+  el.className = 'avatar-badge ' + cfg.avatarClass;
+  el.textContent = cfg.emoji;
+}
+
+function loginAs(session){
+  SESSION = session;
+  document.getElementById('screen-login').classList.add('hidden');
+  document.getElementById('app-shell').classList.remove('hidden');
+  const cfg = SESSIONS[session];
+
+  setAvatarBadge(document.getElementById('pill-avatar'), session);
+  document.getElementById('pill-name').textContent = cfg.name;
+
+  if (session === 'admin'){
+    document.getElementById('tutor-fab').classList.add('hidden');
+    closeTutor();
+    renderAdmin();
+    showScreen('screen-admin');
+  } else {
+    const kid = STATE.kids[session];
+    document.getElementById('tutor-fab').classList.remove('hidden');
+    if (!kid.level){
+      renderLevelPicker();
+      showScreen('screen-levelpick');
+    } else {
+      renderDashboard();
+      showScreen('screen-dashboard');
+    }
+  }
+}
+
+function logout(){
+  SESSION = null;
+  CURRENT_SUBJECT = null; CURRENT_CHAPTER = null;
+  document.getElementById('app-shell').classList.add('hidden');
+  document.getElementById('tutor-fab').classList.add('hidden');
+  closeTutor();
+  document.getElementById('screen-login').classList.remove('hidden');
+}
+
+/* =========================================================
+   LEVEL PICKER (restricted to the child's school stage)
+   ========================================================= */
+function renderLevelPicker(){
+  const stage = SESSIONS[SESSION].stage; // 'primaire' or 'college'
+  const c = document.getElementById('cycles-container');
+  c.innerHTML = '';
+  CYCLES.forEach(cycle=>{
+    if (cycle.stage !== 'both' && cycle.stage !== stage) return;
+    const row = document.createElement('div');
+    row.className = 'cycle-row';
+    row.innerHTML = `<div class="cycle-title">${cycle.name}</div><div class="level-grid"></div>`;
+    const grid = row.querySelector('.level-grid');
+    cycle.levels.forEach(lvl=>{
+      const b = document.createElement('button');
+      b.className = 'level-btn';
+      b.textContent = lvl;
+      b.onclick = ()=>{
+        STATE.kids[SESSION].level = lvl;
+        saveState();
+        renderDashboard();
+        showScreen('screen-dashboard');
+      };
+      grid.appendChild(b);
+    });
+    c.appendChild(row);
+  });
+}
+
+/* =========================================================
+   CHILD DASHBOARD
+   ========================================================= */
+function renderDashboard(){
+  const kid = STATE.kids[SESSION];
+  const cfg = SESSIONS[SESSION];
+  document.getElementById('dash-greeting').textContent = `Bonjour ${cfg.name} ! Niveau ${kid.level} 🎒`;
+  document.getElementById('dash-points').textContent = kid.points;
+  setAvatarBadge(document.getElementById('dash-avatar'), SESSION);
+
+  const subjects = SUBJECTS_BY_LEVEL(kid.level);
+  if (!CURRENT_SUBJECT || !subjects.includes(CURRENT_SUBJECT)) CURRENT_SUBJECT = subjects[0];
+
+  const tabs = document.getElementById('subject-tabs');
+  tabs.innerHTML = '';
+  subjects.forEach(s=>{
+    const t = document.createElement('button');
+    t.className = 'subject-tab' + (s===CURRENT_SUBJECT ? ' active':'');
+    t.innerHTML = `${ICON[s]||'📘'} ${s}`;
+    t.onclick = ()=>{ CURRENT_SUBJECT = s; renderDashboard(); };
+    tabs.appendChild(t);
+  });
+
+  const trail = document.getElementById('trail-container');
+  trail.innerHTML = '';
+  const key = `${kid.level}|${CURRENT_SUBJECT}`;
+  const chapters = CHAPTERS[key];
+
+  if (!chapters || chapters.length===0){
+    trail.innerHTML = `<div class="soon-note">✨ Le contenu de ${CURRENT_SUBJECT} pour le niveau ${kid.level} arrive très bientôt !<br>En attendant, explore une autre matière 😉</div>`;
+    return;
+  }
+
+  chapters.forEach((ch,i)=>{
+    const prog = kid.progress[ch.id] || {};
+    const done = !!prog.quizDone;
+    const card = document.createElement('div');
+    card.className = 'chapter-card' + (done ? ' done':'');
+    card.innerHTML = `
+      <div class="step-badge">${done ? '✓' : (i+1)}</div>
+      <div class="info">
+        <h3>${ch.title}</h3>
+        <p>${done ? `Quiz réussi : ${prog.score}/${prog.total} ${'⭐'.repeat(Math.max(1,Math.round((prog.score/prog.total)*3)))}` : 'Pas encore commencé'}</p>
+      </div>
+      <button class="cta">${done ? 'Revoir' : 'Commencer'}</button>
+    `;
+    card.querySelector('.cta').onclick = ()=> openCourse(ch);
+    trail.appendChild(card);
+  });
+}
+
+function showDashboard(){ renderDashboard(); showScreen('screen-dashboard'); }
+
+/* =========================================================
+   COURSE VIEW
+   ========================================================= */
+function openCourse(ch){
+  CURRENT_CHAPTER = ch;
+  setAvatarBadge(document.getElementById('course-avatar'), SESSION);
+  document.getElementById('course-chip').textContent = `${CURRENT_SUBJECT} · ${STATE.kids[SESSION].level}`;
+  document.getElementById('course-title').textContent = ch.title;
+  const body = document.getElementById('course-body');
+  body.innerHTML = ch.course.map(p=>`<p>${p}</p>`).join('') + `<div class="keypoint">💡 ${ch.keypoint}</div>`;
+  stopSpeak();
+  showScreen('screen-course');
+}
+function showCourse(){ showScreen('screen-course'); }
+
+function getCourseText(){
+  const ch = CURRENT_CHAPTER;
+  const plain = ch.course.map(p=>p.replace(/<[^>]+>/g,'')).join('. ');
+  return `${ch.title}. ${plain}. À retenir : ${ch.keypoint.replace(/<[^>]+>/g,'')}`;
+}
+function toggleSpeak(){
+  if (SPEAKING){ stopSpeak(); return; }
+  const u = new SpeechSynthesisUtterance(getCourseText());
+  u.lang = 'fr-FR'; u.rate = 0.95; u.pitch = 1.05;
+  u.onend = ()=>{ SPEAKING=false; document.getElementById('speak-btn').classList.remove('speaking'); document.getElementById('speak-btn').textContent='🔊 Écouter le cours'; };
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+  SPEAKING = true;
+  document.getElementById('speak-btn').classList.add('speaking');
+  document.getElementById('speak-btn').textContent = "⏸ Arrêter l'écoute";
+}
+function stopSpeak(){
+  window.speechSynthesis.cancel();
+  SPEAKING = false;
+  const btn = document.getElementById('speak-btn');
+  if (btn){ btn.classList.remove('speaking'); btn.textContent = '🔊 Écouter le cours'; }
+}
+function speakText(text){
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang='fr-FR'; u.rate=0.95;
+  window.speechSynthesis.speak(u);
+}
+
+/* =========================================================
+   QUIZ
+   ========================================================= */
+function startQuiz(){
+  const ch = CURRENT_CHAPTER;
+  document.getElementById('quiz-title').textContent = `Quiz — ${ch.title}`;
+  const body = document.getElementById('quiz-body');
+  body.innerHTML = '';
+  const answers = new Array(ch.quiz.length).fill(null);
+
+  ch.quiz.forEach((q,qi)=>{
+    const card = document.createElement('div');
+    card.className = 'qcard';
+    const safeQ = q.q.replace(/'/g,"\\'");
+    card.innerHTML = `
+      <div class="qnum">Question ${qi+1} / ${ch.quiz.length}</div>
+      <h3>${q.q} <button onclick="speakText('${safeQ}')" style="background:none;border:none;cursor:pointer;font-size:16px;">🔊</button></h3>
+      <div class="opts"></div>
+      <div class="feedback hidden"></div>
+    `;
+    const optsDiv = card.querySelector('.opts');
+    q.opts.forEach((opt,oi)=>{
+      const o = document.createElement('div');
+      o.className = 'opt';
+      o.textContent = opt;
+      o.onclick = ()=>{
+        if (answers[qi] !== null) return;
+        answers[qi] = oi;
+        const correct = oi === q.correct;
+        [...optsDiv.children].forEach((el,idx)=>{
+          if (idx===q.correct) el.classList.add('correct');
+          if (idx===oi && !correct) el.classList.add('wrong');
+        });
+        const fb = card.querySelector('.feedback');
+        fb.classList.remove('hidden');
+        fb.classList.add(correct?'ok':'no');
+        fb.textContent = (correct ? "✅ Bravo, c'est exact ! " : "➜ Pas tout à fait. ") + q.exp;
+        checkQuizComplete();
+      };
+      optsDiv.appendChild(o);
+    });
+    body.appendChild(card);
+  });
+
+  function checkQuizComplete(){
+    if (answers.every(a=>a!==null)){
+      const score = answers.filter((a,i)=>a===ch.quiz[i].correct).length;
+      saveQuizResult(ch, score, ch.quiz.length);
+      const banner = document.createElement('div');
+      banner.className = 'result-banner';
+      const msg = score===ch.quiz.length ? "Score parfait, tu es un champion ! 🏆" :
+                  score >= ch.quiz.length/2 ? "Très beau travail, continue comme ça ! 🌟" :
+                  "Bien essayé ! Relis le cours et retente, tu vas y arriver 💪";
+      banner.innerHTML = `<div class="avatar-badge av-avi">🦉</div><h2>${score} / ${ch.quiz.length}</h2><p>${msg}</p>`;
+      body.prepend(banner);
+      const retry = document.createElement('div');
+      retry.style.textAlign='center';
+      retry.innerHTML = `<button class="btn-secondary" onclick="showDashboard()">Retour à mes matières</button>`;
+      body.appendChild(retry);
+    }
+  }
+  showScreen('screen-quiz');
+}
+
+function saveQuizResult(ch, score, total){
+  const kid = STATE.kids[SESSION];
+  kid.progress[ch.id] = { quizDone:true, score, total };
+  kid.points += score * 10;
+  kid.results.push({ chapter:ch.title, subject:CURRENT_SUBJECT, level:kid.level, score, total, date:new Date().toISOString() });
+  saveState();
+}
+
+/* =========================================================
+   EXERCISES
+   ========================================================= */
+function startExercise(){
+  const ch = CURRENT_CHAPTER;
+  document.getElementById('ex-title').textContent = `Exercices — ${ch.title}`;
+  const body = document.getElementById('ex-body');
+  body.innerHTML = '';
+  ch.exercises.forEach((ex,i)=>{
+    const card = document.createElement('div');
+    card.className = 'ex-card';
+    const safeQ = ex.q.replace(/'/g,"\\'");
+    card.innerHTML = `
+      <div class="qnum" style="color:var(--ink-soft);font-weight:800;font-size:13px;">Exercice ${i+1} / ${ch.exercises.length}</div>
+      <div><b>${ex.q}</b> <button onclick="speakText('${safeQ}')" style="background:none;border:none;cursor:pointer;">🔊</button></div>
+      <input type="${ex.type==='number'?'number':'text'}" placeholder="Ta réponse...">
+      <div><button class="check-btn">Vérifier</button></div>
+      <div class="correction hidden"></div>
+    `;
+    const input = card.querySelector('input');
+    const checkBtn = card.querySelector('.check-btn');
+    const corr = card.querySelector('.correction');
+    checkBtn.onclick = ()=>{
+      const val = input.value.trim().toLowerCase().replace(/\s+/g,'');
+      let ok;
+      if (ex.answer === 'any') ok = val.length>0;
+      else ok = val === String(ex.answer).toLowerCase().replace(/\s+/g,'');
+      corr.classList.remove('hidden');
+      if (ok){
+        corr.innerHTML = `✅ <b>Exact !</b> ${ex.correction}`;
+      } else {
+        corr.innerHTML = `💡 <b>Indice :</b> ${ex.hint}<br>👉 ${ex.correction}`;
+      }
+    };
+    body.appendChild(card);
+  });
+  const done = document.createElement('div');
+  done.style.textAlign='center';
+  done.style.marginTop='10px';
+  done.innerHTML = `<button class="btn-secondary" onclick="showDashboard()">J'ai terminé, retour aux matières</button>`;
+  body.appendChild(done);
+  showScreen('screen-exercise');
+}
+
+/* =========================================================
+   AI TUTOR (calls the Anthropic API; never solves exercises)
+   ========================================================= */
+function openTutor(){
+  document.getElementById('tutor-panel').classList.remove('hidden');
+  if (TUTOR_HISTORY.length===0){
+    const cfg = SESSIONS[SESSION];
+    const ctx = CURRENT_CHAPTER ? ` sur « ${CURRENT_CHAPTER.title} »` : '';
+    addTutorMsg('bot', `Salut ${cfg.name} ! Je suis Avi 🦉, ton professeur virtuel. Pose-moi une question${ctx ? ctx : " sur ton cours"}, je suis là pour t'expliquer — mais je ne ferai jamais les exercices à ta place, c'est toi le champion ! 💪`);
+  }
+}
+function closeTutor(){ document.getElementById('tutor-panel').classList.add('hidden'); }
+function addTutorMsg(role, text){
+  TUTOR_HISTORY.push({role, text});
+  const body = document.getElementById('tutor-body');
+  const d = document.createElement('div');
+  d.className = 'msg ' + (role==='user'?'user':'bot');
+  d.textContent = text;
+  body.appendChild(d);
+  body.scrollTop = body.scrollHeight;
+}
+async function sendTutorMsg(){
+  const input = document.getElementById('tutor-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addTutorMsg('user', text);
+  addTutorMsg('bot', '...');
+  const thinkingEl = document.getElementById('tutor-body').lastChild;
+
+  const kid = STATE.kids[SESSION];
+  const cfg = SESSIONS[SESSION];
+  const ctx = CURRENT_CHAPTER ? `Le chapitre en cours est « ${CURRENT_CHAPTER.title} » (${CURRENT_SUBJECT}, niveau ${kid.level}).` : `Niveau de l'élève : ${kid.level}.`;
+  const systemPrompt = `Tu es Avi, un professeur virtuel bienveillant pour une application éducative pour enfants nommée "En avant", destinée au primaire et au collège en France.
+${ctx}
+Règles strictes :
+- Explique les notions de cours simplement, avec des exemples concrets et un ton chaleureux et encourageant, adapté à un enfant de ce niveau.
+- Si l'enfant ne comprend pas, réexplique AUTREMENT (autre exemple, autre image mentale), ne répète pas la même explication.
+- Tu ne donnes JAMAIS la réponse finale d'un exercice ou d'une question de quiz. Si l'enfant te demande la réponse à un exercice, guide-le avec des indices et des questions, mais ne donne pas la solution.
+- Valorise toujours ses efforts, reste positif, utilise quelques emojis avec modération.
+- Réponds en français, de façon courte (3-5 phrases maximum).`;
+
+  try{
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: TUTOR_HISTORY.filter(m=>m.text!=='...').map(m=>({role: m.role==='user'?'user':'assistant', content:m.text}))
+      })
+    });
+    const data = await response.json();
+    const textBlocks = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n');
+    thinkingEl.textContent = textBlocks || "Hmm, je n'ai pas pu réfléchir à ça, peux-tu reformuler ta question ?";
+    TUTOR_HISTORY[TUTOR_HISTORY.length-1].text = thinkingEl.textContent;
+  }catch(e){
+    thinkingEl.textContent = "Oups, je n'arrive pas à me connecter pour l'instant. Réessaie dans un instant !";
+  }
+}
+
+/* =========================================================
+   ADMIN DASHBOARD
+   ========================================================= */
+function renderAdmin(){
+  const grid = document.getElementById('admin-grid');
+  grid.innerHTML = '';
+  ['e1','e2'].forEach(sid=>{
+    const kid = STATE.kids[sid];
+    const cfg = SESSIONS[sid];
+    const card = document.createElement('div');
+    card.className = 'admin-card';
+    const doneCount = Object.values(kid.progress).filter(p=>p.quizDone).length;
+    const avgScore = kid.results.length ? Math.round(100*kid.results.reduce((a,r)=>a+r.score/r.total,0)/kid.results.length) : null;
+
+    let activityHtml = "<div class=\"empty-note\">Pas encore d'activité enregistrée.</div>";
+    if (kid.results.length){
+      activityHtml = kid.results.slice().reverse().slice(0,6).map(r=>{
+        const pct = Math.round(100*r.score/r.total);
+        const cls = pct>=80?'good':pct>=50?'mid':'low';
+        return `<div class="activity-item"><span>${r.chapter} <span style="color:var(--ink-soft);font-weight:600;">· ${r.subject}</span></span><span class="score ${cls}">${r.score}/${r.total}</span></div>`;
+      }).join('');
+    }
+
+    const weakSpots = kid.results.filter(r=> (r.score/r.total) < 0.5);
+    const alertHtml = weakSpots.length ? `<div class="alert-card">⚠️ Notion à revoir avec ${cfg.name} : <b>${weakSpots[weakSpots.length-1].chapter}</b> (${weakSpots[weakSpots.length-1].score}/${weakSpots[weakSpots.length-1].total}). Proposez-lui de revoir le cours puis de retenter le quiz.</div>` : '';
+
+    card.innerHTML = `
+      <div class="kid-head">
+        <div class="avatar-badge ${cfg.avatarClass}">${cfg.emoji}</div>
+        <div>
+          <div class="name">${cfg.name}</div>
+          <div class="lvl">${kid.level ? 'Niveau '+kid.level : 'Niveau non choisi'}</div>
+        </div>
+      </div>
+      <div class="stat-row"><span class="label">Chapitres terminés</span><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, doneCount*20)}%"></div></div><span class="val">${doneCount}</span></div>
+      <div class="stat-row"><span class="label">Score moyen aux quiz</span><div class="bar-track"><div class="bar-fill" style="width:${avgScore||0}%;background:var(--coral);"></div></div><span class="val">${avgScore!==null ? avgScore+'%' : '—'}</span></div>
+      <div class="stat-row"><span class="label">Avant-Points</span><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, kid.points/3)}%;background:var(--yellow);"></div></div><span class="val">${kid.points}</span></div>
+      <h3 style="margin-top:18px;font-size:15px;">Activité récente</h3>
+      ${activityHtml}
+      ${alertHtml}
+    `;
+    grid.appendChild(card);
+  });
+}
+</script>
+</body>
+</html>
