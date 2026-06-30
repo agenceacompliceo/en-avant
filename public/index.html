@@ -6,6 +6,7 @@
 <title>En avant — apprendre en s'amusant</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
 :root{
   --cream:#FFFBF2;
@@ -994,8 +995,14 @@ const CHAPTERS = {
 };
 
 /* =========================================================
-   STATE — persisted in localStorage (simulates a shared backend
-   for the family's single device/browser)
+   SUPABASE CLIENT
+   ========================================================= */
+const SUPABASE_URL = 'https://ivraazruagusteftvdqf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_j5KaCy_6gXg6sPJmsJFq1Q_9xf53Tf8';
+const _sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* =========================================================
+   STATE — localStorage (cache rapide) + sync Supabase
    ========================================================= */
 function loadState(){
   const raw = localStorage.getItem("enavant_state");
@@ -1007,7 +1014,26 @@ function loadState(){
     }
   };
 }
-function saveState(){ localStorage.setItem("enavant_state", JSON.stringify(STATE)); }
+function saveState(){
+  localStorage.setItem("enavant_state", JSON.stringify(STATE));
+  _syncState();
+}
+async function _syncState(){
+  for (const sid of ['e1','e2']){
+    const k = STATE.kids[sid];
+    await _sb.from('kid_state').upsert(
+      { session_id:sid, level:k.level, points:k.points, progress:k.progress, updated_at:new Date().toISOString() },
+      { onConflict:'session_id' }
+    );
+  }
+}
+async function _loadFromSupabase(sid){
+  const { data:d } = await _sb.from('kid_state').select('*').eq('session_id',sid).maybeSingle();
+  if (d){ STATE.kids[sid].level=d.level; STATE.kids[sid].points=d.points; STATE.kids[sid].progress=d.progress||{}; }
+  const { data:rs } = await _sb.from('kid_results').select('*').eq('session_id',sid).order('created_at');
+  if (rs) STATE.kids[sid].results = rs.map(r=>({chapter:r.chapter,subject:r.subject,level:r.level,score:r.score,total:r.total,date:r.created_at}));
+  localStorage.setItem("enavant_state", JSON.stringify(STATE));
+}
 let STATE = loadState();
 
 let SESSION = null;       // 'admin' | 'e1' | 'e2'
@@ -1079,7 +1105,7 @@ function setAvatarBadge(el, sessionId){
   el.textContent = cfg.emoji;
 }
 
-function loginAs(session){
+async function loginAs(session){
   SESSION = session;
   document.getElementById('screen-login').classList.add('hidden');
   document.getElementById('app-shell').classList.remove('hidden');
@@ -1091,9 +1117,12 @@ function loginAs(session){
   if (session === 'admin'){
     document.getElementById('tutor-fab').classList.add('hidden');
     closeTutor();
+    await _loadFromSupabase('e1');
+    await _loadFromSupabase('e2');
     renderAdmin();
     showScreen('screen-admin');
   } else {
+    await _loadFromSupabase(session);
     const kid = STATE.kids[session];
     document.getElementById('tutor-fab').classList.remove('hidden');
     if (!kid.level){
@@ -1311,6 +1340,7 @@ function saveQuizResult(ch, score, total){
   kid.points += score * 10;
   kid.results.push({ chapter:ch.title, subject:CURRENT_SUBJECT, level:kid.level, score, total, date:new Date().toISOString() });
   saveState();
+  _sb.from('kid_results').insert({ session_id:SESSION, chapter:ch.title, subject:CURRENT_SUBJECT, level:kid.level, score, total });
 }
 
 /* =========================================================
